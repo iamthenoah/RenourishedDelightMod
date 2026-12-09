@@ -6,7 +6,6 @@ import com.than00ber.renourisheddelight.food.Diet;
 import com.than00ber.renourisheddelight.food.DietHolder;
 import com.than00ber.renourisheddelight.food.DietRestrictions;
 import com.than00ber.renourisheddelight.network.NoSprintPayload;
-
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;

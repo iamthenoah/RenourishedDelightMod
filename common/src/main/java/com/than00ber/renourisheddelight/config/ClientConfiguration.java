@@ -1,7 +1,6 @@
 package com.than00ber.renourisheddelight.config;
 
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
-
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
