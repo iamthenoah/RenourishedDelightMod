@@ -25,7 +25,7 @@ public final class ServerConfiguration implements ConfigData {
     @Comment("Whether skipping the night by sleeping drains food, scaled by how much of the night was skipped. Applies to every player, not only the ones who slept. (default: true)")
     public boolean doSleepFoodDrain = true;
 
-    @Comment("Whether eating with every slot full and every active food still above 95% grants the Nourishment effect, lasting as long as the shortest active food and warding off harmful effects. (default: false)")
+    @Comment("Whether eating with every slot full and every active food still above 95% grants the Nourishment effect, healing 1 HP every 1s/2s/3s on easy/normal/hard until the player reaches max health. (default: false)")
     public boolean doNourishment = false;
 
     @Comment("Applies the configured starvation effects when the player goes without food. (default: true)")
@@ -52,7 +52,7 @@ public final class ServerConfiguration implements ConfigData {
     @Comment("How fast active foods tick down, as a percentage. 100 is normal, 50 is half speed, 0 stops food from draining. (default: 100)")
     public int foodDrainRate = 100;
 
-    @Comment("Number of ticks between natural health regeneration. Nourishment makes this three times faster. (default: 60)")
+    @Comment("Number of ticks between natural health regeneration. (default: 60)")
     public int regenHealthTickInterval = 60;
 
     @Comment("Number of ticks to wait after taking damage before natural health regeneration can resume. (default: 60)")

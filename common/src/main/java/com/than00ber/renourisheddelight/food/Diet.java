@@ -41,7 +41,6 @@ public class Diet {
 
     private static final int HUNGER_DRAIN_PER_SECOND = 2;
     private static final int REGEN_DRAIN = 3;
-    private static final int NOURISHED_REGEN_SPEEDUP = 3;
     private static final int NOURISHMENT_THRESHOLD = 95;
 
     public static final EntityDataSerializer<Diet> DATA_SERIALIZER = new EntityDataSerializer<>() {
@@ -235,26 +234,26 @@ public class Diet {
         toppingUp = topUp;
         restricted = restrictions;
 
-        if (!player.gameMode.isSurvival()) return toggled;
-        boolean nourished = player.hasEffect(EffectRegistry.nourishment());
-        ticksSinceDamage++;
-        int amount = 1;
+        if (player.gameMode.isSurvival()) {
+            ticksSinceDamage++;
+            int amount = 1;
 
-        if (++drainTimer >= 20) {
-            drainTimer = 0;
+            if (++drainTimer >= 20) {
+                drainTimer = 0;
 
-            if (!nourished && player.hasEffect(MobEffects.HUNGER)) {
-                amount += HUNGER_DRAIN_PER_SECOND;
+                if (player.hasEffect(MobEffects.HUNGER)) {
+                    amount += HUNGER_DRAIN_PER_SECOND;
+                }
             }
-        }
-        boolean changed = toggled | drain(player, amount);
-        changed |= regenerate(player, nourished);
+            boolean changed = toggled | drain(player, amount);
 
-        if (slots.isEmpty() && nourished) {
-            player.removeEffect(EffectRegistry.nourishment());
+            if (!player.hasEffect(EffectRegistry.nourishment())) {
+                changed |= regenerate(player);
+            }
+            starve(player);
+            return changed;
         }
-        starve(player);
-        return changed;
+        return toggled;
     }
 
     public void clearModifiers(ServerPlayer player) {
@@ -274,13 +273,9 @@ public class Diet {
     }
 
     private void nourish(ServerPlayer player) {
-        if (ServerConfiguration.getInstance().doNourishment && !slots.isEmpty()) {
+        if (ServerConfiguration.getInstance().doNourishment && player.isHurt() && !slots.isEmpty()) {
             if (slots.stream().allMatch(Diet::isFresh)) {
-                int duration = slots.stream().mapToInt(ConsumableFoodInstance::duration).min().orElse(0);
-
-                if (duration > 0) {
-                    player.addEffect(new MobEffectInstance(EffectRegistry.nourishment(), duration, 0, false, false, true));
-                }
+                player.addEffect(new MobEffectInstance(EffectRegistry.nourishment(), MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
             }
         }
     }
@@ -289,13 +284,12 @@ public class Diet {
         return (instance.duration() - instance.time()) * 100 >= instance.duration() * NOURISHMENT_THRESHOLD;
     }
 
-    private boolean regenerate(ServerPlayer player, boolean nourished) {
+    private boolean regenerate(ServerPlayer player) {
         GameRules rules = player.level().getGameRules();
 
         if (!slots.isEmpty() && player.isHurt() && rules.getBoolean(GameRules.RULE_NATURAL_REGENERATION)) {
-            if (nourished || ticksSinceDamage >= ServerConfiguration.getInstance().regenDelayAfterDamage) {
+            if (ticksSinceDamage >= ServerConfiguration.getInstance().regenDelayAfterDamage) {
                 int interval = Math.max(1, ServerConfiguration.getInstance().regenHealthTickInterval);
-                if (nourished) interval = Math.max(1, interval / NOURISHED_REGEN_SPEEDUP);
                 if (++regen < interval) return false;
 
                 regen = 0;
