@@ -18,7 +18,6 @@
   "mixins": [
     "FoodDataMixin",
     "ItemStackMixin",
-    "LivingEntityMixin",
     "PlayerMixin",
     "ReloadableServerResourcesMixin"
   ]
