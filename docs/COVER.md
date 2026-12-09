@@ -141,7 +141,12 @@ Not happy with the attributes or duration? Want to make certain food items speci
   {
     "item": "minecraft:cake",
     "attributes": [
-      { "attribute": "minecraft:generic.max_health", "operation": "add_value", "amount": 4.0, "duration": 6000 }
+      {
+        "attribute": "minecraft:generic.max_health",
+        "operation": "add_value",
+        "amount": 4.0,
+        "duration": 6000
+      }
     ]
   }
 ]</code></pre>
@@ -170,9 +175,17 @@ Not happy with the attributes or duration? Want to make certain food items speci
 <pre><code>Write a Renourished Delight food preset for Minecraft 1.21.1.
 
 Output one JSON array, no commentary. Each entry:
-{ "item": "namespace:id",
-  "attributes": [ { "attribute": "...", "operation": "add_value|add_multiplied_base|add_multiplied_total",
-                    "amount": 0, "duration": 0 } ] }
+{
+  "item": "namespace:id",
+  "attributes": [
+    {
+      "attribute": "...",
+      "operation": "add_value|add_multiplied_base|add_multiplied_total",
+      "amount": 0,
+      "duration": 0
+    }
+  ]
+}
 
 - Cover every edible item, including placeable ones like cakes, pies and stews.
   Use the item id, not the block id.
