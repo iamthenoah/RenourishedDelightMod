@@ -10,9 +10,9 @@ import net.minecraft.world.item.alchemy.Potion;
 
 public final class NourishmentMobEffect extends MobEffect {
 
-    private static final int EASY_HEAL_INTERVAL = 10;
-    private static final int NORMAL_HEAL_INTERVAL = 20;
-    private static final int HARD_HEAL_INTERVAL = 40;
+    private static final int EASY_HEAL_INTERVAL = 20;
+    private static final int NORMAL_HEAL_INTERVAL = 40;
+    private static final int HARD_HEAL_INTERVAL = 60;
 
     public static Potion createPotion() {
         return new Potion(new MobEffectInstance(EffectRegistry.nourishment(), 9600, 0));
