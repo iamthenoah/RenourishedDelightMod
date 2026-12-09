@@ -105,7 +105,7 @@
     "text.autoconfig.renourisheddelight/server.option.doSleepFoodDrain": "Enable Sleep Food Drain",
     "text.autoconfig.renourisheddelight/server.option.doSleepFoodDrain.@Tooltip": "Whether skipping the night by sleeping drains food, scaled by how much of the night was skipped. Applies to every player, not only the ones who slept.",
     "text.autoconfig.renourisheddelight/server.option.doNourishment": "Grant Nourishment When Full",
-    "text.autoconfig.renourisheddelight/server.option.doNourishment.@Tooltip": "Whether eating with every slot full and every active food still above 95% grants the Nourishment effect, healing 1 HP every 0.5s/1s/2s on easy/normal/hard until the player reaches max health.",
+    "text.autoconfig.renourisheddelight/server.option.doNourishment.@Tooltip": "Whether eating with every slot full and every active food still above 95% grants the Nourishment effect, healing 1 HP every 1s/2s/3s on easy/normal/hard until the player reaches max health.",
     "text.autoconfig.renourisheddelight/server.option.doStarvation": "Enable Starvation Effects",
     "text.autoconfig.renourisheddelight/server.option.doStarvation.@Tooltip": "Applies the configured starvation effects when the player goes without food.",
     "text.autoconfig.renourisheddelight/server.option.doPreventSprint": "Enable Sprint Prevention",

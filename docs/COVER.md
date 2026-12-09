@@ -101,13 +101,13 @@ Not happy with the attributes or duration? Want to make certain food items speci
 <p><code>maxConsumableFood</code> — how many foods can be active at once. Default 3.</p>
 <p><code>foodDrainRate</code> — how fast slots tick down, in percent. 50 is half speed, 0 never drains. Default 100.</p>
 <p><code>regenHealthTickInterval</code> — ticks between natural regen. Default 60.</p>
-<p><code>regenDelayAfterDamage</code> — ticks to wait after damage before regen resumes, skipped while nourished. Default 60.</p>
+<p><code>regenDelayAfterDamage</code> — ticks to wait after damage before regen resumes. Default 60.</p>
 <p><code>nutritionDecayRate</code> — percent of duration lost per meal, and won back once the food leaves your recent list. Default 1.</p>
 <p><code>nutritionDecayWindow</code> — how many other foods you must eat before one starts recovering. Default 3.</p>
 <p><code>nutritionDecayFloor</code> — lowest percent of its duration a food can drop to. Default 10.</p>
 <p><code>doNutritionDecay</code> — repeating a food shortens how long its bonuses last. Default false.</p>
 <p><code>doSleepFoodDrain</code> — skipping the night drains everyone's food. Default true.</p>
-<p><code>doNourishment</code> — a full bar of fresh food grants Nourishment. Default false.</p>
+<p><code>doNourishment</code> — a full bar of fresh food grants Nourishment, healing 1 HP every 1s/2s/3s on easy/normal/hard until max health. Default false.</p>
 <p><code>doStarvation</code> — apply starvation effects when the bar is empty. Default true.</p>
 <p><code>doPreventSprint</code> — players can't sprint until they've eaten something. Default false.</p>
 <p><code>doReplaceLowestFood</code> — eating with every slot full replaces the food closest to running out. When off, you have to wait for a slot to free up. Default true.</p>
