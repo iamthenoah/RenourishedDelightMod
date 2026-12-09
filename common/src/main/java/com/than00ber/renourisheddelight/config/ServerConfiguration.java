@@ -24,7 +24,7 @@ public final class ServerConfiguration implements ConfigData {
     @Comment("Whether skipping the night by sleeping drains food, scaled by how much of the night was skipped. Applies to every player, not only the ones who slept. (default: true)")
     public boolean doSleepFoodDrain = true;
 
-    @Comment("Whether eating with every slot full and every active food still above 95% grants the Nourishment effect, healing 1 HP every 0.5s/1s/2s on peaceful/normal/hard until the player reaches max health. (default: false)")
+    @Comment("Whether eating with every slot full and every active food still above 95% grants the Nourishment effect, healing 1 HP every 0.5s/1s/2s on easy/normal/hard until the player reaches max health. (default: false)")
     public boolean doNourishment = false;
 
     @Comment("Applies the configured starvation effects when the player goes without food. (default: true)")
