@@ -9,8 +9,12 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
 import org.jetbrains.annotations.NotNull;
 
+import java.net.URI;
 import java.net.URL;
+import java.nio.file.FileSystemNotFoundException;
+import java.nio.file.FileSystems;
 import java.nio.file.Path;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -53,8 +57,16 @@ public final class FoodPresetsPackSource implements RepositorySource {
     private Path getPackRoot() {
         URL url = RenourishedDelightMod.class.getResource("/datapacks/foodpresets/pack.mcmeta");
 
+        if (url == null) return null;
+
         try {
-            return url != null ? Path.of(url.toURI()).getParent() : null;
+            URI uri = url.toURI();
+            try {
+                return Path.of(uri).getParent();
+            } catch (FileSystemNotFoundException exception) {
+                // the mod is loaded from a jar whose file system isn't open yet
+                return FileSystems.newFileSystem(uri, Map.of()).provider().getPath(uri).getParent();
+            }
         } catch (Exception exception) {
             RenourishedDelightMod.LOGGER.warn("Failed to resolve built-in pack from URL {}", url, exception);
             return null;
