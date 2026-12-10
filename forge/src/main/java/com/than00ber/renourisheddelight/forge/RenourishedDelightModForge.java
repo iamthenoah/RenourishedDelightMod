@@ -1,16 +1,13 @@
 package com.than00ber.renourisheddelight.forge;
 
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
-import com.than00ber.renourisheddelight.compat.client.ConfigMenuScreen;
 import com.than00ber.renourisheddelight.food.Diet;
 import com.than00ber.renourisheddelight.forge.client.ForgeClientSetup;
 import dev.architectury.platform.forge.EventBuses;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
