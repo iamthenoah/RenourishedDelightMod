@@ -1,7 +1,7 @@
 package com.than00ber.renourisheddelight.compat.client.food;
 
 import com.than00ber.renourisheddelight.config.data.StarvationEntry;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -154,7 +154,7 @@ public final class StarvationScreen extends AbstractFoodConfigScreen {
         }
     }
 
-    private void renderTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         for (StageRow row : rows) {
             if (isHovering(row.after(), mouseX, mouseY)) {
                 Component text = afterTooltip(row.after().getValue());
@@ -176,9 +176,9 @@ public final class StarvationScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         applyValidationColors();
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         renderTooltips(graphics, mouseX, mouseY);
     }
 
@@ -190,7 +190,7 @@ public final class StarvationScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    protected void renderHeaderActions(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderHeaderActions(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int left = width / 2 - SIDE_MARGIN;
         drawHeaderLabel(graphics, "config.renourisheddelight.starvation.effect", left);
         drawHeaderLabel(graphics, "config.renourisheddelight.starvation.after", left + EFFECT_WIDTH + GAP);
@@ -199,7 +199,7 @@ public final class StarvationScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    protected void renderScrollableContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderScrollableContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (config.starvation.isEmpty()) {
             drawCenteredMessage(graphics, "config.renourisheddelight.starvation.empty");
         } else if (rows.isEmpty()) {

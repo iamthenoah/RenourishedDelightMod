@@ -10,7 +10,7 @@ import com.than00ber.renourisheddelight.registry.EffectRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -45,8 +45,8 @@ public abstract class EffectsInInventoryMixin {
     @Unique private static final int TEXT_GAP = 4;
     @Unique private static final int TEXT_MAX_WIDTH = 90;
 
-    @Inject(method = "render", at = @At("HEAD"))
-    private void renourisheddelight$renderEffects(GuiGraphics guiGraphics, int mouseX, int mouseY, CallbackInfo callback) {
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
+    private void renourisheddelight$renderEffects(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, CallbackInfo callback) {
         if (!ClientConfiguration.getInstance().showFoodDisplayInInventory) return;
         if (!(Minecraft.getInstance().player instanceof DietHolder holder)) return;
 
@@ -89,17 +89,17 @@ public abstract class EffectsInInventoryMixin {
                 }
             }
             if (large) {
-                Component name = truncate(font, slot.item().getName());
+                Component name = truncate(font, slot.item().getDefaultInstance().getHoverName());
                 String time = StringUtil.formatTickDuration(slot.duration() - slot.time(), 20);
 
-                guiGraphics.drawString(font, name, textRight - font.width(name), y + 6, 0xFFFFFFFF);
-                guiGraphics.drawString(font, time, textRight - font.width(time), y + 16, 0xFFA0A0A0);
+                guiGraphics.text(font, name, textRight - font.width(name), y + 6, 0xFFFFFFFF);
+                guiGraphics.text(font, time, textRight - font.width(time), y + 16, 0xFFA0A0A0);
             }
             y += rowHeight;
         }
 
         if (hovered != null) {
-            Component name = hovered.item().getName();
+            Component name = hovered.item().getDefaultInstance().getHoverName();
             Component time = Component.literal(StringUtil.formatTickDuration(hovered.duration() - hovered.time(), 20)).withStyle(ChatFormatting.GRAY);
             guiGraphics.setComponentTooltipForNextFrame(font, List.of(name, time), mouseX, mouseY);
         }

@@ -9,7 +9,7 @@ import com.than00ber.renourisheddelight.food.DietHolder;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -119,7 +119,7 @@ public final class HudPositionScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (Minecraft.getInstance().level == null) {
             graphics.fill(0, 0, width, height, 0xFF101010);
         }
@@ -129,14 +129,14 @@ public final class HudPositionScreen extends Screen {
         FoodBarOverlay.renderPreview(graphics, x, y, previewSlots);
 
         int centerY = height / 2;
-        graphics.drawCenteredString(font, title, width / 2, centerY - 10, 0xFFFFFFFF);
-        graphics.drawCenteredString(font, Component.translatable("config.renourisheddelight.client.hud_position.hint").withStyle(ChatFormatting.GRAY), width / 2, centerY + 10, 0xFFAAAAAA);
+        graphics.centeredText(font, title, width / 2, centerY - 10, 0xFFFFFFFF);
+        graphics.centeredText(font, Component.translatable("config.renourisheddelight.client.hud_position.hint").withStyle(ChatFormatting.GRAY), width / 2, centerY + 10, 0xFFAAAAAA);
 
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override

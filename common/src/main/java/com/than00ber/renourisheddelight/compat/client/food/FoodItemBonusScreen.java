@@ -4,7 +4,7 @@ import com.than00ber.renourisheddelight.config.data.FoodItemEntry;
 import com.than00ber.renourisheddelight.food.AttributeBonus;
 import com.than00ber.renourisheddelight.food.ConsumableFoodInstance;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -221,13 +221,13 @@ public final class FoodItemBonusScreen extends AbstractFoodConfigScreen {
         return mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16;
     }
 
-    private void showFieldTooltip(GuiGraphics graphics, EditBox box, @Nullable Component text, int mouseX, int mouseY) {
+    private void showFieldTooltip(GuiGraphicsExtractor graphics, EditBox box, @Nullable Component text, int mouseX, int mouseY) {
         if (text != null && isHovering(box, mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
         }
     }
 
-    private void renderTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         for (BonusRow row : rows) {
             if (!isValidRow(row) && isHoveringBarrier(row.attribute(), mouseX, mouseY)) {
                 graphics.setTooltipForNextFrame(font, Component.translatable("config.renourisheddelight.food_items.bonus_invalid"), mouseX, mouseY);
@@ -244,9 +244,9 @@ public final class FoodItemBonusScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         applyValidationColors();
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         renderTooltips(graphics, mouseX, mouseY);
     }
 
@@ -259,16 +259,16 @@ public final class FoodItemBonusScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    protected void renderHeaderActions(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderHeaderActions(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int centerX = width / 2;
         int subtitleY = 25;
         int subtitleTextY = subtitleY + 4;
 
-        Component itemText = Component.literal(item.getName().getString())
+        Component itemText = Component.literal(item.getDefaultInstance().getHoverName().getString())
                 .withStyle(ChatFormatting.WHITE)
                 .append(Component.literal(" (" + BuiltInRegistries.ITEM.getKey(item) + ")").withStyle(ChatFormatting.GRAY));
-        graphics.renderItem(new ItemStack(item), centerX - 240, subtitleY);
-        graphics.drawString(font, itemText, centerX - 220, subtitleTextY, 0xFFFFFFFF);
+        graphics.item(new ItemStack(item), centerX - 240, subtitleY);
+        graphics.text(font, itemText, centerX - 220, subtitleTextY, 0xFFFFFFFF);
 
         applyRows();
         int maxDuration = entry().attributes.stream().mapToInt(bonus -> bonus.duration).max().orElse(0);
@@ -276,7 +276,7 @@ public final class FoodItemBonusScreen extends AbstractFoodConfigScreen {
                 .withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal(StringUtil.formatTickDuration(maxDuration, 20)).withStyle(ChatFormatting.WHITE));
-        graphics.drawString(font, durationText, centerX + 244 - font.width(durationText), subtitleTextY, 0xFFFFFFFF);
+        graphics.text(font, durationText, centerX + 244 - font.width(durationText), subtitleTextY, 0xFFFFFFFF);
 
         drawHeaderLabel(graphics, "config.renourisheddelight.food_items.attribute", centerX - 240);
         drawHeaderLabel(graphics, "config.renourisheddelight.food_items.modifier", centerX - 54);
@@ -285,13 +285,13 @@ public final class FoodItemBonusScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    protected void renderScrollableContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderScrollableContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (entry().attributes.isEmpty()) {
             drawCenteredMessage(graphics, "config.renourisheddelight.food_items.no_bonuses");
         }
         for (BonusRow row : rows) {
             if (!isValidRow(row)) {
-                graphics.renderItem(BARRIER_ICON, row.attribute().getX() - 20, row.attribute().getY() + 2);
+                graphics.item(BARRIER_ICON, row.attribute().getX() - 20, row.attribute().getY() + 2);
             }
         }
     }

@@ -1,6 +1,6 @@
 package com.than00ber.renourisheddelight.compat.client.food;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -91,11 +91,11 @@ public final class DurationMultiplierScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         for (MultiplierRow row : rows) {
             row.multiplier().setTextColor(isValid(row.multiplier().getValue()) ? NORMAL_TEXT_COLOR : INVALID_TEXT_COLOR);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -105,17 +105,17 @@ public final class DurationMultiplierScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    protected void renderHeaderActions(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderHeaderActions(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int left = width / 2 - SIDE_MARGIN;
         drawHeaderLabel(graphics, "config.renourisheddelight.duration_multipliers.attribute", left);
         drawHeaderLabel(graphics, "config.renourisheddelight.duration_multipliers.multiplier", left + LABEL_WIDTH + GAP);
     }
 
     @Override
-    protected void renderScrollableContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderScrollableContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         int left = width / 2 - SIDE_MARGIN;
         for (MultiplierRow row : rows) {
-            graphics.drawString(font, font.plainSubstrByWidth(row.name(), LABEL_WIDTH - 4), left, row.y() + 6, NORMAL_TEXT_COLOR);
+            graphics.text(font, font.plainSubstrByWidth(row.name(), LABEL_WIDTH - 4), left, row.y() + 6, NORMAL_TEXT_COLOR);
         }
         if (noResults) {
             drawCenteredMessage(graphics, "config.renourisheddelight.duration_multipliers.no_results");

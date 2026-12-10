@@ -7,7 +7,7 @@ import com.than00ber.renourisheddelight.config.data.FoodItemEntry;
 import dev.architectury.platform.Platform;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -183,12 +183,12 @@ public abstract class AbstractFoodConfigScreen extends Screen {
         return visibleRows;
     }
 
-    protected void drawHeaderLabel(GuiGraphics graphics, String key, int x) {
-        graphics.drawString(font, Component.translatable(key), x, HEADER_LABEL_Y, 0xFFFFFFFF);
+    protected void drawHeaderLabel(GuiGraphicsExtractor graphics, String key, int x) {
+        graphics.text(font, Component.translatable(key), x, HEADER_LABEL_Y, 0xFFFFFFFF);
     }
 
-    protected void drawCenteredMessage(GuiGraphics graphics, String key) {
-        graphics.drawCenteredString(font, Component.translatable(key), width / 2, height / 2, 0xFFAAAAAA);
+    protected void drawCenteredMessage(GuiGraphicsExtractor graphics, String key) {
+        graphics.centeredText(font, Component.translatable(key), width / 2, height / 2, 0xFFAAAAAA);
     }
 
     protected int parseInt(String value, int fallback) {
@@ -211,10 +211,10 @@ public abstract class AbstractFoodConfigScreen extends Screen {
         return mouseX >= widget.getX() && mouseX < widget.getX() + widget.getWidth() && mouseY >= widget.getY() && mouseY < widget.getY() + widget.getHeight();
     }
 
-    protected void renderHeaderActions(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderHeaderActions(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     }
 
-    protected void renderScrollableContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderScrollableContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     }
 
     protected boolean isInsideScrollbar(double mouseX, double mouseY) {
@@ -301,23 +301,23 @@ public abstract class AbstractFoodConfigScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.fill(0, 54 + 1, width, height - 60, 0x40000000);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         renderPanelChrome(graphics);
-        graphics.drawCenteredString(font, title, width / 2, TITLE_Y, 0xFFFFFFFF);
+        graphics.centeredText(font, title, width / 2, TITLE_Y, 0xFFFFFFFF);
 
         MutableComponent scope = !editable
                 ? Component.translatable("config.renourisheddelight.food_items.read_only").withStyle(ChatFormatting.RED)
                 : inWorld
                 ? Component.translatable("config.renourisheddelight.food_items.scope_world").withStyle(ChatFormatting.YELLOW)
                 : Component.translatable("config.renourisheddelight.food_items.scope_global").withStyle(ChatFormatting.YELLOW);
-        graphics.drawCenteredString(font, scope, width / 2, 62, 0xFFFFFFFF);
+        graphics.centeredText(font, scope, width / 2, 62, 0xFFFFFFFF);
 
         renderHeaderActions(graphics, mouseX, mouseY, partialTick);
         renderScrollableContent(graphics, mouseX, mouseY, partialTick);
@@ -350,7 +350,7 @@ public abstract class AbstractFoodConfigScreen extends Screen {
         return true;
     }
 
-    protected void renderPanelChrome(GuiGraphics graphics) {
+    protected void renderPanelChrome(GuiGraphicsExtractor graphics) {
         int headerBottom = 54;
         int footerTop = height - 62;
         graphics.fill(0, headerBottom, width, headerBottom + 1, 0x20FFFFFF);
@@ -526,7 +526,7 @@ public abstract class AbstractFoodConfigScreen extends Screen {
             return globalIndex < matches.size() ? globalIndex : -1;
         }
 
-        protected void render(GuiGraphics graphics, int mouseX, int mouseY) {
+        protected void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
             int x = box.getX();
             int y = listTop();
             int listWidth = contentWidth();
@@ -545,14 +545,14 @@ public abstract class AbstractFoodConfigScreen extends Screen {
                 boolean hovered = mouseX >= x && mouseX <= x + listWidth && mouseY >= rowY && mouseY <= rowY + SUGGESTION_ROW_HEIGHT;
 
                 if (hovered) {
-                    graphics.drawString(font, option.plainText(), textX, rowY + 3, 0xFFFFFF00, false);
+                    graphics.text(font, option.plainText(), textX, rowY + 3, 0xFFFFFF00, false);
                 } else if (option.hasDistinctName()) {
                     Component styled = Component.literal(option.name())
                             .withStyle(ChatFormatting.WHITE)
                             .append(Component.literal(" (" + option.value() + ")").withStyle(ChatFormatting.GRAY));
-                    graphics.drawString(font, styled, textX, rowY + 3, 0xFFFFFFFF, false);
+                    graphics.text(font, styled, textX, rowY + 3, 0xFFFFFFFF, false);
                 } else {
-                    graphics.drawString(font, option.name(), textX, rowY + 3, 0xFFFFFFFF, false);
+                    graphics.text(font, option.name(), textX, rowY + 3, 0xFFFFFFFF, false);
                 }
             }
 

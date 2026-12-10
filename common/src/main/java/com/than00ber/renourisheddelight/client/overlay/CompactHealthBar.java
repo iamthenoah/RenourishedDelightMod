@@ -1,6 +1,6 @@
 package com.than00ber.renourisheddelight.client.overlay;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -19,7 +19,7 @@ public final class CompactHealthBar {
     private static final float JITTER_THRESHOLD = 0.2F;
     private static final String WITHERED = "withered_";
 
-    public static void render(GuiGraphics graphics, Player player, RandomSource random, int left, int top, int tickCount, boolean regenerating, float maxHealth, int health, int displayHealth, int absorption, boolean highlight) {
+    public static void render(GuiGraphicsExtractor graphics, Player player, RandomSource random, int left, int top, int tickCount, boolean regenerating, float maxHealth, int health, int displayHealth, int absorption, boolean highlight) {
         float max = Math.max(maxHealth, 1.0F);
         boolean hardcore = player.level().getLevelData().isHardcore();
         String type = type(player);
@@ -40,7 +40,7 @@ public final class CompactHealthBar {
         blit(graphics, heart(type, hardcore, false), left, top, offsets, 0, filled);
     }
 
-    private static void blit(GuiGraphics graphics, Identifier sprite, int left, int top, int[] offsets, int from, int to) {
+    private static void blit(GuiGraphicsExtractor graphics, Identifier sprite, int left, int top, int[] offsets, int from, int to) {
         if (to <= from) return;
 
         for (int i = 0; i < HEARTS; i++) {

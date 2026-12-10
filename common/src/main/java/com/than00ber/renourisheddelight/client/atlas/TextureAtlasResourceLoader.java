@@ -15,8 +15,9 @@ import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import com.than00ber.renourisheddelight.config.ClientConfiguration;
 import com.than00ber.renourisheddelight.mixin.client.MinecraftAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Projection;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -26,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -43,7 +45,7 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
     private static final int MINI_SIZE = 9;
     private static final int LARGE_SIZE = 18;
 
-    private @Nullable CachedOrthoProjectionMatrixBuffer projection;
+    private @Nullable ProjectionMatrixBuffer projection;
 
     public static TextureAtlasResourceLoader getInstance() {
         return INSTANCE;
@@ -63,7 +65,17 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
     // runs off-thread: only collects which items need an icon (AI)
     @Override
     protected @NotNull Set<Item> prepare(@NotNull ResourceManager manager, @NotNull ProfilerFiller profiler) {
+        return collectItems();
+    }
+
+    // item components are only bound once a world is joined, so the atlas is (re)built from there
+    public void generate() {
+        apply(collectItems(), Minecraft.getInstance().getResourceManager(), InactiveProfiler.INSTANCE);
+    }
+
+    private static Set<Item> collectItems() {
         Set<Item> items = new LinkedHashSet<>();
+        if (!Items.APPLE.builtInRegistryHolder().areComponentsBound()) return items;
         BuiltInRegistries.ITEM.stream().filter(x -> x.components().has(DataComponents.FOOD)).forEach(items::add);
         BuiltInRegistries.BLOCK.forEach(x -> items.add(x.asItem()));
         items.remove(Items.AIR);
@@ -73,6 +85,7 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
     // runs on the render thread, as rendering items needs the GL context
     @Override
     protected void apply(@NotNull Set<Item> items, @NotNull ResourceManager manager, @NotNull ProfilerFiller profiler) {
+        if (items.isEmpty()) return;
         long startNanos = System.nanoTime();
 
         try {
@@ -129,12 +142,14 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         ((MinecraftAccessor) minecraft).renourisheddelight$setMainRenderTarget(target);
 
         RenderSystem.backupProjectionMatrix();
-        if (projection == null) projection = new CachedOrthoProjectionMatrixBuffer("renourisheddelight_atlas", -1000, 1000, true);
-        RenderSystem.setProjectionMatrix(projection.getBuffer(16, 16), ProjectionType.ORTHOGRAPHIC);
+        if (projection == null) projection = new ProjectionMatrixBuffer("renourisheddelight_atlas");
+        Projection ortho = new Projection();
+        ortho.setupOrtho(-1000, 1000, 16, 16, true);
+        RenderSystem.setProjectionMatrix(projection.getBuffer(ortho), ProjectionType.ORTHOGRAPHIC);
 
         PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
-        poseStack.translate(8F, 8F, 150F); // 150 matches GuiGraphics.renderItem z depth
+        poseStack.translate(8F, 8F, 150F); // 150 matches GuiGraphicsExtractor.renderItem z depth
         poseStack.scale(1F, -1F, 1F); // flip Y to match screen coords
         poseStack.scale(16F, 16F, 16F); // scale to fill the 16x16 space
         minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);

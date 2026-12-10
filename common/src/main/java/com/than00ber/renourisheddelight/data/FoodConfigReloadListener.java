@@ -33,6 +33,7 @@ public final class FoodConfigReloadListener extends SimpleJsonResourceReloadList
 
     public static final Identifier PRESETS_KEY =  RenourishedDelightMod.key("foodpresets");
     public static volatile List<FoodItemEntry> PRESETS = List.of();
+    private static Map<Identifier, JsonElement> pending = Map.of();
 
     public static void init() {
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new FoodConfigReloadListener(), PRESETS_KEY);
@@ -44,6 +45,12 @@ public final class FoodConfigReloadListener extends SimpleJsonResourceReloadList
 
     @Override
     protected void apply(Map<Identifier, JsonElement> resources, ResourceManager resourceManager, ProfilerFiller profiler) {
+        pending = resources;
+    }
+
+    // item components (used for the default bonuses) are only bound after the reload listeners ran
+    public static void onComponentsBound() {
+        Map<Identifier, JsonElement> resources = pending;
         List<FoodItemEntry> entries = new ArrayList<>();
 
         for (Map.Entry<Identifier, JsonElement> resource : resources.entrySet()) {
