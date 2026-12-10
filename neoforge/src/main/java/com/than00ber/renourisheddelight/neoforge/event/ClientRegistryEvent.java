@@ -7,8 +7,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.resources.VanillaClientListeners;
 
 @EventBusSubscriber(Dist.CLIENT)
 public final class ClientRegistryEvent {
@@ -24,7 +25,8 @@ public final class ClientRegistryEvent {
     }
 
     @SubscribeEvent
-    public static void onRegisterClientReloadListenersEvent(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(TextureAtlasResourceLoader.getInstance());
+    public static void onAddClientReloadListenersEvent(AddClientReloadListenersEvent event) {
+        event.addListener(TextureAtlasResourceLoader.ID, TextureAtlasResourceLoader.getInstance());
+        event.addDependency(VanillaClientListeners.LAST, TextureAtlasResourceLoader.ID);
     }
 }

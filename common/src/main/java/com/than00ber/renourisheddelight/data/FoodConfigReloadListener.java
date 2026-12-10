@@ -12,6 +12,7 @@ import dev.architectury.networking.NetworkManager;
 import dev.architectury.registry.ReloadListenerRegistry;
 import dev.architectury.utils.GameInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackType;
@@ -38,7 +39,7 @@ public final class FoodConfigReloadListener extends SimpleJsonResourceReloadList
     }
 
     public FoodConfigReloadListener() {
-        super(ExtraCodecs.JSON, "foodpresets");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("foodpresets"));
     }
 
     @Override

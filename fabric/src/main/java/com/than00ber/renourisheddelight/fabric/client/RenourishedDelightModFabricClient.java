@@ -12,7 +12,7 @@ public final class RenourishedDelightModFabricClient implements ClientModInitial
 
     @Override
     public void onInitializeClient() {
-        ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, TextureAtlasResourceLoader.getInstance());
+        ReloadListenerRegistry.register(PackType.CLIENT_RESOURCES, TextureAtlasResourceLoader.getInstance(), TextureAtlasResourceLoader.ID);
         KeyMappingRegistry.register(KeyBindings.VIEW_NUTRITION);
         RenourishedDelightMod.initClient();
     }

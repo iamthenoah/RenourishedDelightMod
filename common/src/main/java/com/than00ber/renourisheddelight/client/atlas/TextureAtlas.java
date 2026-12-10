@@ -2,6 +2,7 @@ package com.than00ber.renourisheddelight.client.atlas;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -11,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public record TextureAtlas(ResourceLocation name, Map<Item, Texture[]> textures) {
 
@@ -25,6 +27,8 @@ public record TextureAtlas(ResourceLocation name, Map<Item, Texture[]> textures)
     }
 
     public static class Builder {
+
+        private static final AtomicInteger COUNTER = new AtomicInteger();
 
         protected final ResourceLocation name;
         protected final DynamicTexture texture;
@@ -47,7 +51,9 @@ public record TextureAtlas(ResourceLocation name, Map<Item, Texture[]> textures)
                 throw new IllegalStateException("atlas of " + width + "x" + height + " exceeds the maximum texture size of " + max);
             }
             this.texture = new DynamicTexture(new NativeImage(width, height, true));
-            this.name = Minecraft.getInstance().getTextureManager().register(name, texture);
+            // unique per build, as the previous atlas is released only after the new one is registered
+            this.name = RenourishedDelightMod.key("atlas/" + name + "_" + COUNTER.getAndIncrement());
+            Minecraft.getInstance().getTextureManager().register(this.name, texture);
         }
 
         public Builder appendTexture(int index, Item item, NativeImage input) {

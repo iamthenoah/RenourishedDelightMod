@@ -141,7 +141,7 @@ public final class DietRestrictions {
                 List<Set<Item>> inputs = new ArrayList<>();
 
                 for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
-                    Set<Item> options = ingredient.items().stream().map(Holder::value).filter(x -> x != Items.AIR).collect(Collectors.toSet());
+                    Set<Item> options = ingredient.items().map(Holder::value).filter(x -> x != Items.AIR).collect(Collectors.toSet());
                     if (!options.isEmpty() && !options.contains(result.getItem())) inputs.add(options);
                 }
                 if (!inputs.isEmpty()) {

@@ -12,9 +12,8 @@ import com.than00ber.renourisheddelight.config.ClientConfiguration;
 import com.than00ber.renourisheddelight.mixin.client.MinecraftAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -37,6 +36,7 @@ import java.util.Set;
 
 public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<Set<Item>> {
 
+    public static final ResourceLocation ID = RenourishedDelightMod.key("item_atlas");
     private static final TextureAtlasResourceLoader INSTANCE = new TextureAtlasResourceLoader();
     private static final int MINI_SIZE = 9;
     private static final int LARGE_SIZE = 18;
@@ -117,7 +117,6 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
 
     private @Nullable NativeImage itemToNativeImage(Item item, int dimensions) {
         Minecraft minecraft = Minecraft.getInstance();
-        ItemRenderer itemRenderer = minecraft.getItemRenderer();
         ItemStack stack = new ItemStack(item);
 
         RenderTarget target = new MainTarget(dimensions, dimensions);
@@ -139,8 +138,9 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
 
         try {
             MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
-            BakedModel model = itemRenderer.getModel(stack, null, null, 0);
-            itemRenderer.render(stack, ItemDisplayContext.GUI, false, poseStack, bufferSource, 0xF000F0, OverlayTexture.NO_OVERLAY, model);
+            ItemStackRenderState state = new ItemStackRenderState();
+            minecraft.getItemModelResolver().updateForTopItem(state, stack, ItemDisplayContext.GUI, false, null, null, 0);
+            state.render(poseStack, bufferSource, 0xF000F0, OverlayTexture.NO_OVERLAY);
             bufferSource.endBatch();
 
             NativeImage image = new NativeImage(dimensions, dimensions, false);
