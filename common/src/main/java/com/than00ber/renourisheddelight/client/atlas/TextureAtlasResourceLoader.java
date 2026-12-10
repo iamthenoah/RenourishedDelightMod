@@ -6,9 +6,10 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.ProjectionType;
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import com.than00ber.renourisheddelight.config.ClientConfiguration;
+import com.than00ber.renourisheddelight.mixin.client.MinecraftAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -133,11 +134,13 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
 
         RenderTarget target = new MainTarget(dimensions, dimensions);
         target.setClearColor(0F, 0F, 0F, 0F);
-        target.clear(Minecraft.ON_OSX);
+        target.clear();
+        RenderTarget main = minecraft.getMainRenderTarget();
+        ((MinecraftAccessor) minecraft).renourisheddelight$setMainRenderTarget(target);
         target.bindWrite(true);
 
         RenderSystem.backupProjectionMatrix();
-        RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, 16, 16, 0, -1000, 1000), VertexSorting.ORTHOGRAPHIC_Z);
+        RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, 16, 16, 0, -1000, 1000), ProjectionType.ORTHOGRAPHIC);
 
         PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
@@ -163,7 +166,8 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
             poseStack.popPose();
             Lighting.setupFor3DItems();
             RenderSystem.restoreProjectionMatrix();
-            minecraft.getMainRenderTarget().bindWrite(false);
+            ((MinecraftAccessor) minecraft).renourisheddelight$setMainRenderTarget(main);
+            main.bindWrite(true);
             target.destroyBuffers();
         }
     }
@@ -175,16 +179,16 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
 
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-                int pixel = base.getPixelRGBA(x, y);
+                int pixel = base.getPixel(x, y);
                 int a = (pixel >> 24) & 0xFF;
 
                 if (a != 0) {
-                    int r = (int) (((pixel >> 16) & 0xFF) * (1 - 0.2F) + 60 * 0.2F);
+                    int r = (int) (((pixel >> 16) & 0xFF) * (1 - 0.2F) + 50 * 0.2F); // getPixel is ARGB; red and blue tints match the old ABGR output
                     int g = (int) (((pixel >> 8) & 0xFF) * (1 - 0.2F) + 120 * 0.2F);
-                    int b = (int) ((pixel & 0xFF) * (1 - 0.2F) + 50 * 0.2F);
-                    output.setPixelRGBA(x, y, (a << 24) | (r << 16) | (g << 8) | b);
+                    int b = (int) ((pixel & 0xFF) * (1 - 0.2F) + 60 * 0.2F);
+                    output.setPixel(x, y, (a << 24) | (r << 16) | (g << 8) | b);
                 } else {
-                    output.setPixelRGBA(x, y, 0x00000000);
+                    output.setPixel(x, y, 0x00000000);
                 }
             }
         }
@@ -198,16 +202,16 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
 
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-                int a = (input.getPixelRGBA(x, y) >> 24) & 0xFF;
+                int a = (input.getPixel(x, y) >> 24) & 0xFF;
 
                 if (a == 0) {
-                    boolean neighbor = x > 0 && ((input.getPixelRGBA(x - 1, y) >> 24) & 0xFF) != 0;
-                    if (!neighbor && x < width - 1 && ((input.getPixelRGBA(x + 1, y) >> 24) & 0xFF) != 0) neighbor = true;
-                    if (!neighbor && y > 0 && ((input.getPixelRGBA(x, y - 1) >> 24) & 0xFF) != 0) neighbor = true;
-                    if (!neighbor && y < height - 1 && ((input.getPixelRGBA(x, y + 1) >> 24) & 0xFF) != 0) neighbor = true;
-                    if (neighbor) output.setPixelRGBA(x, y, 0xFFFFFFFF);
+                    boolean neighbor = x > 0 && ((input.getPixel(x - 1, y) >> 24) & 0xFF) != 0;
+                    if (!neighbor && x < width - 1 && ((input.getPixel(x + 1, y) >> 24) & 0xFF) != 0) neighbor = true;
+                    if (!neighbor && y > 0 && ((input.getPixel(x, y - 1) >> 24) & 0xFF) != 0) neighbor = true;
+                    if (!neighbor && y < height - 1 && ((input.getPixel(x, y + 1) >> 24) & 0xFF) != 0) neighbor = true;
+                    if (neighbor) output.setPixel(x, y, 0xFFFFFFFF);
                 } else if (x == 0 || y == 0 || x == width - 1 || y == height - 1) {
-                    output.setPixelRGBA(x, y, 0xFFFFFFFF);
+                    output.setPixel(x, y, 0xFFFFFFFF);
                 }
             }
         }
@@ -221,8 +225,8 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
 
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-                int a = (input.getPixelRGBA(x, y) >> 24) & 0xFF;
-                output.setPixelRGBA(x, y, a != 0 ? 0xFFFFFFFF : 0x00000000);
+                int a = (input.getPixel(x, y) >> 24) & 0xFF;
+                output.setPixel(x, y, a != 0 ? 0xFFFFFFFF : 0x00000000);
             }
         }
         return output;
@@ -236,7 +240,7 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
         if (palette == null || palette.length == 0) {
             for (int x = 0; x < width; x++) {
                 for (int y = 0; y < height; y++) {
-                    output.setPixelRGBA(x, y, input.getPixelRGBA(x, y));
+                    output.setPixel(x, y, input.getPixel(x, y));
                 }
             }
             return output;
@@ -246,7 +250,7 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
 
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-                int pixel = input.getPixelRGBA(x, y);
+                int pixel = input.getPixel(x, y);
 
                 if (((pixel >> 24) & 0xFF) != 0) {
                     float brightness = brightness(pixel);
@@ -259,15 +263,15 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
 
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-                int pixel = input.getPixelRGBA(x, y);
+                int pixel = input.getPixel(x, y);
                 int a = (pixel >> 24) & 0xFF;
 
                 if (a != 0) {
                     float t = (float) Math.pow((brightness(pixel) - minBrightness) / range, 0.7);
                     int index = Mth.clamp((int) (t * (palette.length - 1)), 0, palette.length - 1);
-                    output.setPixelRGBA(x, y, (a << 24) | (palette[index] & 0x00FFFFFF));
+                    output.setPixel(x, y, (a << 24) | (palette[index] & 0x00FFFFFF));
                 } else {
-                    output.setPixelRGBA(x, y, 0x00000000);
+                    output.setPixel(x, y, 0x00000000);
                 }
             }
         }
@@ -281,7 +285,7 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
 
                 for (int x = 0; x < image.getWidth(); x++) {
                     for (int y = 0; y < image.getHeight(); y++) {
-                        int pixel = image.getPixelRGBA(x, y);
+                        int pixel = image.getPixel(x, y);
                         if (((pixel >> 24) & 0xFF) != 0) pixels.add(pixel);
                     }
                 }
@@ -300,7 +304,7 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
 
     private Item getGoldenPaletteItem() {
         try {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(ClientConfiguration.getInstance().goldenPaletteItem));
+            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(ClientConfiguration.getInstance().goldenPaletteItem));
             return item != Items.AIR ? item : Items.GOLDEN_CARROT;
         } catch (Exception exception) {
             return Items.GOLDEN_CARROT;

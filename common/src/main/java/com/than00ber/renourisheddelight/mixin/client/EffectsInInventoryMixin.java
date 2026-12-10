@@ -12,14 +12,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -31,11 +30,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Comparator;
 import java.util.List;
 
-@Mixin(EffectRenderingInventoryScreen.class)
-public abstract class EffectRenderingInventoryScreenMixin<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
+@Mixin(EffectsInInventory.class)
+public abstract class EffectsInInventoryMixin {
 
     @Shadow @Final private static ResourceLocation EFFECT_BACKGROUND_LARGE_SPRITE;
     @Shadow @Final private static ResourceLocation EFFECT_BACKGROUND_SMALL_SPRITE;
+    @Shadow @Final private AbstractContainerScreen<?> screen;
 
     @Unique private static final int PANEL_LARGE_WIDTH = 120;
     @Unique private static final int PANEL_SMALL_WIDTH = 32;
@@ -45,10 +45,6 @@ public abstract class EffectRenderingInventoryScreenMixin<T extends AbstractCont
     @Unique private static final int ICON_MARGIN = 6;
     @Unique private static final int TEXT_GAP = 4;
     @Unique private static final int TEXT_MAX_WIDTH = 90;
-
-    public EffectRenderingInventoryScreenMixin(T abstractContainerMenu, Inventory inventory, Component component) {
-        super(abstractContainerMenu, inventory, component);
-    }
 
     @Inject(method = "renderEffects", at = @At("HEAD"))
     private void renourisheddelight$renderEffects(GuiGraphics guiGraphics, int mouseX, int mouseY, CallbackInfo callback) {
@@ -60,6 +56,8 @@ public abstract class EffectRenderingInventoryScreenMixin<T extends AbstractCont
                 .toList();
         if (slots.isEmpty()) return;
 
+        AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) screen;
+        int leftPos = accessor.renourisheddelight$getLeftPos();
         int available = leftPos - PANEL_GAP;
         if (available < PANEL_SMALL_WIDTH) return;
         boolean large = available >= PANEL_LARGE_WIDTH;
@@ -74,11 +72,11 @@ public abstract class EffectRenderingInventoryScreenMixin<T extends AbstractCont
         TextureAtlas atlas = TextureAtlasResourceLoader.getInstance().getLargeAtlas();
         boolean hunger = player.hasEffect(MobEffects.HUNGER);
         boolean nourished = EffectRegistry.isNourished(player);
-        int y = topPos;
+        int y = accessor.renourisheddelight$getTopPos();
         ConsumableFoodInstance hovered = null;
 
         for (ConsumableFoodInstance slot : slots) {
-            guiGraphics.blitSprite(large ? EFFECT_BACKGROUND_LARGE_SPRITE : EFFECT_BACKGROUND_SMALL_SPRITE, x, y, panelWidth, PANEL_HEIGHT);
+            guiGraphics.blitSprite(RenderType::guiTextured, large ? EFFECT_BACKGROUND_LARGE_SPRITE : EFFECT_BACKGROUND_SMALL_SPRITE, x, y, panelWidth, PANEL_HEIGHT);
 
             if (!large && mouseX >= x && mouseX < x + panelWidth && mouseY >= y && mouseY < y + PANEL_HEIGHT) {
                 hovered = slot;
@@ -92,7 +90,7 @@ public abstract class EffectRenderingInventoryScreenMixin<T extends AbstractCont
                 }
             }
             if (large) {
-                Component name = truncate(font, slot.item().getDescription());
+                Component name = truncate(font, slot.item().getName());
                 String time = StringUtil.formatTickDuration(slot.duration() - slot.time(), 20);
 
                 guiGraphics.drawString(font, name, textRight - font.width(name), y + 6, 0xFFFFFF);
@@ -102,7 +100,7 @@ public abstract class EffectRenderingInventoryScreenMixin<T extends AbstractCont
         }
 
         if (hovered != null) {
-            Component name = hovered.item().getDescription();
+            Component name = hovered.item().getName();
             Component time = Component.literal(StringUtil.formatTickDuration(hovered.duration() - hovered.time(), 20)).withStyle(ChatFormatting.GRAY);
             guiGraphics.renderComponentTooltip(font, List.of(name, time), mouseX, mouseY);
         }

@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ReloadableServerResources.class)
 public abstract class ReloadableServerResourcesMixin {
 
-    @Inject(method = "updateRegistryTags*", at = @At("TAIL"))
-    private void renourisheddelight$updateRegistryTags(CallbackInfo callback) {
+    @Inject(method = "updateStaticRegistryTags", at = @At("TAIL"))
+    private void renourisheddelight$updateStaticRegistryTags(CallbackInfo callback) {
         DietRestrictions.server().onUpdateTags();
     }
 }

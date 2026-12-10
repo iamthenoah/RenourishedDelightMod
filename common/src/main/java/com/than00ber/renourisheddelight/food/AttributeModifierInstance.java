@@ -3,7 +3,6 @@ package com.than00ber.renourisheddelight.food;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import org.jetbrains.annotations.Nullable;
@@ -56,9 +55,8 @@ public final class AttributeModifierInstance {
     }
 
     public static @Nullable AttributeModifierInstance load(CompoundTag compoundTag) {
-        Attribute attribute = BuiltInRegistries.ATTRIBUTE.get(ResourceLocation.parse(compoundTag.getString("Attribute")));
-        if (attribute == null) return null;
-        Holder<Attribute> holder = BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute);
+        Holder<Attribute> holder = ConsumableFoodInstance.resolveAttribute(compoundTag.getString("Attribute"));
+        if (holder == null) return null;
         AttributeModifier modifier = AttributeModifier.load(compoundTag.getCompound("Modifier"));
         int duration = compoundTag.getInt("Duration");
         int time = compoundTag.getInt("Time");

@@ -59,7 +59,7 @@ public record TextureAtlas(ResourceLocation name, Map<Item, Texture[]> textures)
 
             for (int x = 0; x < width; x++) {
                 for (int y = 0; y < height; y++) {
-                    image.setPixelRGBA(u + x, v + y, input.getPixelRGBA(x, y));
+                    image.setPixel(u + x, v + y, input.getPixel(x, y));
                 }
             }
             textures.putIfAbsent(item, new Texture[ICONS_PER_ROW]);

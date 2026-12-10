@@ -2,6 +2,7 @@ package com.than00ber.renourisheddelight.client.overlay;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -54,7 +55,7 @@ public final class CompactHealthBar {
             int y = top + offsets[i];
 
             graphics.enableScissor(x + start, y, x + end, y + SIZE);
-            graphics.blitSprite(sprite, x, y, SIZE, SIZE);
+            graphics.blitSprite(RenderType::guiTextured, sprite, x, y, SIZE, SIZE);
             graphics.disableScissor();
         }
     }

@@ -60,7 +60,7 @@ public final class StarvationEntry {
 
     public static @Nullable Holder<MobEffect> resolveEffect(String id) {
         try {
-            MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(id));
+            MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(ResourceLocation.parse(id));
             return effect != null ? BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect) : null;
         } catch (Exception exception) {
             return null;

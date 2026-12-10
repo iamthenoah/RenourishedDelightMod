@@ -64,6 +64,8 @@ public record ConsumableFoodInstance(Item item, List<AttributeModifierInstance> 
         }
     }
 
+    private static final String[] LEGACY_ATTRIBUTE_PREFIXES = { "generic.", "player.", "zombie." };
+
     public static @Nullable Holder<Attribute> resolveAttribute(String id) {
         Attribute attribute = tryGetAttribute(id);
 
@@ -72,8 +74,11 @@ public record ConsumableFoodInstance(Item item, List<AttributeModifierInstance> 
             String namespace = colon >= 0 ? id.substring(0, colon) : "minecraft";
             String path = colon >= 0 ? id.substring(colon + 1) : id;
 
-            if (!path.contains(".")) {
-                attribute = tryGetAttribute(namespace + ":generic." + path);
+            // 1.21.2 dropped the generic./player. prefixes, so ids saved by older versions still resolve
+            for (String prefix : LEGACY_ATTRIBUTE_PREFIXES) {
+                if (attribute == null && path.startsWith(prefix)) {
+                    attribute = tryGetAttribute(namespace + ":" + path.substring(prefix.length()));
+                }
             }
         }
         return attribute != null ? BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute) : null;
@@ -81,7 +86,7 @@ public record ConsumableFoodInstance(Item item, List<AttributeModifierInstance> 
 
     private static @Nullable Attribute tryGetAttribute(String id) {
         try {
-            return BuiltInRegistries.ATTRIBUTE.get(ResourceLocation.parse(id));
+            return BuiltInRegistries.ATTRIBUTE.getValue(ResourceLocation.parse(id));
         } catch (Exception exception) {
             return null;
         }
@@ -105,7 +110,7 @@ public record ConsumableFoodInstance(Item item, List<AttributeModifierInstance> 
     }
 
     public static ConsumableFoodInstance load(CompoundTag compoundTag) {
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(compoundTag.getString("Item")));
+        Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(compoundTag.getString("Item")));
         List<AttributeModifierInstance> attributes = new ArrayList<>();
 
         for (Tag tag : compoundTag.getList("Attributes", Tag.TAG_COMPOUND)) {

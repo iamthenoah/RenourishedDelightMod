@@ -135,14 +135,14 @@ Not happy with the attributes or duration? Want to make certain food items speci
   pack.mcmeta
   data/renourisheddelight/foodpresets/anything.json</code></pre>
 
-<p><code>pack.mcmeta</code> needs <code>"pack_format": 48</code> for 1.21.1. File names do not matter and you can split entries across as many as you like.</p>
+<p><code>pack.mcmeta</code> needs <code>"pack_format": 57</code> for 1.21.2. File names do not matter and you can split entries across as many as you like.</p>
 
 <pre><code>[
   {
     "item": "minecraft:cake",
     "attributes": [
       {
-        "attribute": "minecraft:generic.max_health",
+        "attribute": "minecraft:max_health",
         "operation": "add_value",
         "amount": 4.0,
         "duration": 6000
@@ -151,7 +151,7 @@ Not happy with the attributes or duration? Want to make certain food items speci
   }
 ]</code></pre>
 
-<p><code>attributes</code> is optional. <code>operation</code> is <code>add_value</code>, <code>add_multiplied_base</code> or <code>add_multiplied_total</code>, where 0.15 means 15%. <code>duration</code> is in ticks, 20 per second. Placeable foods use the item id, like <code>minecraft:cake</code>. The max health bonus derived from the food's nutrition and saturation is kept unless you declare your own <code>minecraft:generic.max_health</code> entry.</p>
+<p><code>attributes</code> is optional. <code>operation</code> is <code>add_value</code>, <code>add_multiplied_base</code> or <code>add_multiplied_total</code>, where 0.15 means 15%. <code>duration</code> is in ticks, 20 per second. Placeable foods use the item id, like <code>minecraft:cake</code>. The max health bonus derived from the food's nutrition and saturation is kept unless you declare your own <code>minecraft:max_health</code> entry.</p>
 
 <p><b>Diet restrictions</b></p>
 
@@ -172,7 +172,7 @@ Not happy with the attributes or duration? Want to make certain food items speci
 
 <p>Paste this into an assistant along with the mod's item list, then check the numbers before shipping.</p>
 
-<pre><code>Write a Renourished Delight food preset for Minecraft 1.21.1.
+<pre><code>Write a Renourished Delight food preset for Minecraft 1.21.2.
 
 Output one JSON array, no commentary. Each entry:
 {
@@ -196,10 +196,10 @@ Output one JSON array, no commentary. Each entry:
   Meat to damage and health, vegetables and soups to speed or mining speed,
   sweets to short bursts, fish to underwater traits.
 - Use an occasional negative attribute to pay for an unusually strong food.
-- Only real ids: minecraft:generic.max_health, minecraft:generic.movement_speed,
-  minecraft:generic.armor, minecraft:generic.attack_damage,
-  minecraft:generic.knockback_resistance, minecraft:generic.safe_fall_distance,
-  minecraft:player.block_break_speed.
+- Only real ids: minecraft:max_health, minecraft:movement_speed,
+  minecraft:armor, minecraft:attack_damage,
+  minecraft:knockback_resistance, minecraft:safe_fall_distance,
+  minecraft:block_break_speed.
 
 Item list:
 </code></pre>

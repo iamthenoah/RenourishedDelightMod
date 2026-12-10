@@ -28,6 +28,6 @@ public final class EffectRegistry {
     }
 
     public static boolean isNourished(LivingEntity entity) {
-        return entity.hasEffect(nourishment()) || BuiltInRegistries.MOB_EFFECT.getHolder(FARMERS_DELIGHT_NOURISHMENT).map(entity::hasEffect).orElse(false);
+        return entity.hasEffect(nourishment()) || BuiltInRegistries.MOB_EFFECT.get(FARMERS_DELIGHT_NOURISHMENT).map(entity::hasEffect).orElse(false);
     }
 }

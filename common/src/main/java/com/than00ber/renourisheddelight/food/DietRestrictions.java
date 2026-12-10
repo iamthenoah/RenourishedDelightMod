@@ -2,7 +2,7 @@ package com.than00ber.renourisheddelight.food;
 
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -11,12 +11,14 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.level.Level;
 
 import java.util.*;
@@ -107,8 +109,8 @@ public final class DietRestrictions {
         private final Set<Item> visiting = new HashSet<>();
 
         private Resolver(MinecraftServer server) {
-            BuiltInRegistries.ITEM.getTagNames().filter(DietRestrictions::isRestrictionTag).forEach(tag -> {
-                Set<Item> items = BuiltInRegistries.ITEM.getTag(tag).stream()
+            BuiltInRegistries.ITEM.getTags().map(HolderSet.Named::key).filter(DietRestrictions::isRestrictionTag).forEach(tag -> {
+                Set<Item> items = BuiltInRegistries.ITEM.get(tag).stream()
                         .flatMap(x -> x.stream().map(Holder::value))
                         .filter(x -> x != Items.AIR)
                         .collect(Collectors.toSet());
@@ -119,7 +121,7 @@ public final class DietRestrictions {
                 }
             });
             own.replaceAll((item, tags) -> mostSpecific(tags));
-            HolderLookup.Provider registries = server.registryAccess();
+            ContextMap context = SlotDisplayContext.fromLevel(server.overworld());
 
             for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
                 Recipe<?> recipe = holder.value();
@@ -127,16 +129,19 @@ public final class DietRestrictions {
                 ItemStack result;
 
                 try {
-                    result = recipe.getResultItem(registries);
+                    result = recipe.display().stream()
+                            .map(x -> x.result().resolveForFirstStack(context))
+                            .filter(x -> !x.isEmpty())
+                            .findFirst()
+                            .orElse(ItemStack.EMPTY);
                 } catch (Exception exception) {
                     continue;
                 }
                 if (result.isEmpty()) continue;
                 List<Set<Item>> inputs = new ArrayList<>();
 
-                for (Ingredient ingredient : recipe.getIngredients()) {
-                    if (ingredient.isEmpty()) continue;
-                    Set<Item> options = Arrays.stream(ingredient.getItems()).map(ItemStack::getItem).filter(x -> x != Items.AIR).collect(Collectors.toSet());
+                for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
+                    Set<Item> options = ingredient.items().stream().map(Holder::value).filter(x -> x != Items.AIR).collect(Collectors.toSet());
                     if (!options.isEmpty() && !options.contains(result.getItem())) inputs.add(options);
                 }
                 if (!inputs.isEmpty()) {

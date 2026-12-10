@@ -96,7 +96,7 @@ public abstract class ItemStackMixin {
         DietRestrictions lookup = DietRestrictions.client();
         EatingOutcome outcome = EatingOutcome.outcome(diet, item, lookup);
         ConsumableFoodInstance target = outcome.consume(diet, item, lookup);
-        Component status = outcome.getMessage(target != null ? target.item().getDescription() : Component.empty());
+        Component status = outcome.getMessage(target != null ? target.item().getName() : Component.empty());
         return Component.literal(" ").append(status);
     }
 

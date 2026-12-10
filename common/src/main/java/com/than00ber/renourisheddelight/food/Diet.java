@@ -29,7 +29,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -110,7 +111,7 @@ public class Diet {
     
     public @Nullable Component reason(EatingOutcome outcome, Item item, DietRestrictions restrictions) {
         if (outcome == EatingOutcome.ALREADY_ACTIVE) {
-            return Component.translatable("message.already_active", item.getDescription()).withStyle(ChatFormatting.RED);
+            return Component.translatable("message.already_active", item.getName()).withStyle(ChatFormatting.RED);
         } else if (outcome != EatingOutcome.TOO_FULL) {
             ConsumableFoodInstance blocking = outcome == EatingOutcome.RESTRICTED ? outcome.consume(this, item, restrictions) : null;
 
@@ -119,7 +120,7 @@ public class Diet {
                 ResourceLocation restriction = restrictions.get(blocking.item()).stream().filter(eating::contains).findFirst().orElse(null);
 
                 if (restriction != null) {
-                    return Component.translatable("message.diet_restricted", DietRestrictions.name(restriction), blocking.item().getDescription()).withStyle(ChatFormatting.RED);
+                    return Component.translatable("message.diet_restricted", DietRestrictions.name(restriction), blocking.item().getName()).withStyle(ChatFormatting.RED);
                 }
             }
             return null;
@@ -204,9 +205,11 @@ public class Diet {
                 } else {
                     replaceSlot(player, config, item, outcome.consume(this, item, restrictions));
                 }
-                FoodProperties properties = item.components().get(DataComponents.FOOD);
-                boolean harmful = properties != null && properties.effects().stream()
-                        .anyMatch(x -> x.effect().getEffect().value().getCategory() == MobEffectCategory.HARMFUL);
+                Consumable consumable = item.components().get(DataComponents.CONSUMABLE);
+                boolean harmful = consumable != null && consumable.onConsumeEffects().stream()
+                        .filter(ApplyStatusEffectsConsumeEffect.class::isInstance)
+                        .flatMap(x -> ((ApplyStatusEffectsConsumeEffect) x).effects().stream())
+                        .anyMatch(x -> x.getEffect().value().getCategory() == MobEffectCategory.HARMFUL);
 
                 if (slots.size() >= maxFoods && !harmful) {
                     nourish(player);
@@ -292,7 +295,7 @@ public class Diet {
     }
 
     private boolean regenerate(ServerPlayer player) {
-        GameRules rules = player.level().getGameRules();
+        GameRules rules = player.serverLevel().getGameRules();
 
         if (!slots.isEmpty() && player.isHurt() && rules.getBoolean(GameRules.RULE_NATURAL_REGENERATION)) {
             if (ticksSinceDamage >= ServerConfiguration.getInstance().regenDelayAfterDamage) {
@@ -454,7 +457,7 @@ public class Diet {
 
     private static @Nullable Item resolveItem(String id) {
         try {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id));
             return item != Items.AIR ? item : null;
         } catch (Exception exception) {
             return null;

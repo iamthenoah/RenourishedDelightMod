@@ -89,7 +89,7 @@ public final class FoodBarOverlay {
                 boolean blink = updateBlink(slots.size());
                 boolean hunger = player.hasEffect(MobEffects.HUNGER);
                 boolean nourished = EffectRegistry.isNourished(player);
-                float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+                float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
                 renderSlots(graphics, atlas, x, y, slots, blink, hunger, nourished, preview(player, holder.getDiet(), partialTick));
             }
         }

@@ -79,7 +79,7 @@ public final class FoodItemConfigScreen extends AbstractFoodConfigScreen {
         int resetX = centerX + 125;
         List<Item> filtered = items.stream()
                 .filter(item -> modFilterField.matches(idOf(item)))
-                .filter(item -> matchesSearch(idOf(item) + " " + item.getDescription().getString()))
+                .filter(item -> matchesSearch(idOf(item) + " " + item.getName().getString()))
                 .toList();
         noResults = filtered.isEmpty();
         int visibleRows = layoutList(HEADER_LABEL_Y, 17, filtered.size(), centerX + 150);
@@ -90,7 +90,7 @@ public final class FoodItemConfigScreen extends AbstractFoodConfigScreen {
             boolean customized = config.isCustomized(presets, item);
             icons.add(new IconEntry(new ItemStack(item), iconX, y + 2));
 
-            MutableComponent label = item.getDescription().copy();
+            MutableComponent label = item.getName().copy();
             if (customized) label = label.withStyle(ChatFormatting.YELLOW);
 
             Button nameButton = Button.builder(label, button -> openBonuses(item))
@@ -169,7 +169,7 @@ public final class FoodItemConfigScreen extends AbstractFoodConfigScreen {
     }
 
     private List<SuggestOption> buildItemOptions() {
-        return buildOptions(BuiltInRegistries.ITEM.stream().filter(item -> item != Items.AIR), FoodItemConfigScreen::idOf, item -> item.getDescription().getString());
+        return buildOptions(BuiltInRegistries.ITEM.stream().filter(item -> item != Items.AIR), FoodItemConfigScreen::idOf, item -> item.getName().getString());
     }
 
     private void addItem() {
@@ -186,7 +186,7 @@ public final class FoodItemConfigScreen extends AbstractFoodConfigScreen {
 
     private static @Nullable Item resolveItem(String id) {
         try {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id));
             return item != Items.AIR ? item : null;
         } catch (Exception exception) {
             return null;

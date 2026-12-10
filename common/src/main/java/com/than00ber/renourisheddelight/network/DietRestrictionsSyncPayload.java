@@ -36,7 +36,7 @@ public record DietRestrictionsSyncPayload(Map<ResourceLocation, List<ResourceLoc
             Map<Item, Set<ResourceLocation>> restrictions = new HashMap<>();
 
             payload.restrictions().forEach((id, tags) -> {
-                Item item = BuiltInRegistries.ITEM.get(id);
+                Item item = BuiltInRegistries.ITEM.getValue(id);
                 if (item != Items.AIR) restrictions.put(item, Set.copyOf(tags));
             });
             DietRestrictions.client().set(restrictions);

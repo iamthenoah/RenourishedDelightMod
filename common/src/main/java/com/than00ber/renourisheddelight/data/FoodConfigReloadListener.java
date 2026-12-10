@@ -1,6 +1,5 @@
 package com.than00ber.renourisheddelight.data;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -18,6 +17,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public final class FoodConfigReloadListener extends SimpleJsonResourceReloadListener {
+public final class FoodConfigReloadListener extends SimpleJsonResourceReloadListener<JsonElement> {
 
     public static final ResourceLocation PRESETS_KEY =  RenourishedDelightMod.key("foodpresets");
     public static volatile List<FoodItemEntry> PRESETS = List.of();
@@ -38,7 +38,7 @@ public final class FoodConfigReloadListener extends SimpleJsonResourceReloadList
     }
 
     public FoodConfigReloadListener() {
-        super(new Gson(), "foodpresets");
+        super(ExtraCodecs.JSON, "foodpresets");
     }
 
     @Override
@@ -100,7 +100,7 @@ public final class FoodConfigReloadListener extends SimpleJsonResourceReloadList
 
     private static @Nullable Item resolveItem(String id) {
         try {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id));
             return item != Items.AIR ? item : null;
         } catch (Exception exception) {
             return null;

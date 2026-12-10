@@ -30,14 +30,14 @@ public final class CommonConfiguration implements ConfigData, FoodConfigHolder {
               {
                 item: "minecraft:golden_apple",
                 attributes: [
-                  { attribute: "minecraft:generic.max_health", operation: "add_value", amount: 4.0, duration: 6000 }
+                  { attribute: "minecraft:max_health", operation: "add_value", amount: 4.0, duration: 6000 }
                 ]
               }
             ]
 
             "multipliers" scales the duration of every bonus for an attribute. Attributes left out use 1.0.
             [
-              { attribute: "minecraft:generic.max_health", multiplier: 1.5 }
+              { attribute: "minecraft:max_health", multiplier: 1.5 }
             ]
 
             "starvation" lists the effects applied while a player has no active food. Each stage adds its effect once the player has starved for "after" ticks, and earlier stages gain a level with every later stage reached, up to their own "max". Leave the list empty to disable starvation effects.

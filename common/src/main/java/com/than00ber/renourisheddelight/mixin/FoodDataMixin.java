@@ -4,7 +4,6 @@ import com.than00ber.renourisheddelight.food.Diet;
 import com.than00ber.renourisheddelight.food.DietHolder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.BlockHitResult;
@@ -44,9 +43,9 @@ public abstract class FoodDataMixin {
     }
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
-    public void renourisheddelight$tick(Player player, CallbackInfo callback) {
-        if (renourisheddelight$player != player && player instanceof ServerPlayer serverPlayer) {
-            renourisheddelight$player = serverPlayer;
+    public void renourisheddelight$tick(ServerPlayer player, CallbackInfo callback) {
+        if (renourisheddelight$player != player) {
+            renourisheddelight$player = player;
         }
         callback.cancel();
     }

@@ -3,7 +3,7 @@
     "item": "irons_spellbooks:item/cooked_ice_spider_egg",
     "attributes": [
       {
-        "attribute": "minecraft:generic.max_health",
+        "attribute": "minecraft:max_health",
         "operation": "add_value",
         "amount": 4.0,
         "duration": 18000

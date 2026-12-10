@@ -264,7 +264,7 @@ public final class FoodItemBonusScreen extends AbstractFoodConfigScreen {
         int subtitleY = 25;
         int subtitleTextY = subtitleY + 4;
 
-        Component itemText = Component.literal(item.getDescription().getString())
+        Component itemText = Component.literal(item.getName().getString())
                 .withStyle(ChatFormatting.WHITE)
                 .append(Component.literal(" (" + BuiltInRegistries.ITEM.getKey(item) + ")").withStyle(ChatFormatting.GRAY));
         graphics.renderItem(new ItemStack(item), centerX - 240, subtitleY);

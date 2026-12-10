@@ -5,7 +5,7 @@ import com.than00ber.renourisheddelight.food.DietHolder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -19,11 +19,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ItemStackMixin {
 
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
-    private void renourisheddelight$use(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> callback) {
+    private void renourisheddelight$use(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> callback) {
         ItemStack stack = (ItemStack) (Object) this;
 
         if (stack.has(DataComponents.FOOD) && Diet.blocksEating(player, stack.getItem())) {
-            callback.setReturnValue(InteractionResultHolder.fail(stack));
+            callback.setReturnValue(InteractionResult.FAIL);
         }
     }
 
