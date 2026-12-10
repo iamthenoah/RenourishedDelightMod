@@ -1,13 +1,15 @@
 package com.than00ber.renourisheddelight.client.atlas;
 
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.opengl.GlTexture;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import com.than00ber.renourisheddelight.config.ClientConfiguration;
@@ -30,11 +32,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<Set<Item>> {
@@ -151,6 +153,7 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
             downloadTexture(target, image);
             return image;
         } catch (Exception exception) {
+            RenourishedDelightMod.LOGGER.debug("Failed to render icon for {}", item, exception);
             return null;
         } finally {
             poseStack.popPose();
@@ -161,22 +164,28 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         }
     }
 
-    // a synchronous read, as CommandEncoder.copyTextureToBuffer only reports back on a later frame
+    // a synchronous read: copyTextureToBuffer only calls back on a later frame, so wait on a fence instead
     private static void downloadTexture(RenderTarget target, NativeImage image) {
-        GlStateManager._bindTexture(((GlTexture) target.getColorTexture()).glId());
-        GlStateManager._pixelStore(GL11.GL_PACK_ALIGNMENT, image.format().components());
-        GL11.glGetTexImage(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, image.getPointer());
-        GlStateManager._bindTexture(0);
-
-        // GL rows start at the bottom
+        GpuTexture texture = Objects.requireNonNull(target.getColorTexture());
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         int width = image.getWidth();
         int height = image.getHeight();
+        int pixelSize = texture.getFormat().pixelSize();
+        int usage = GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST;
 
-        for (int y = 0; y < height / 2; y++) {
-            for (int x = 0; x < width; x++) {
-                int top = image.getPixel(x, y);
-                image.setPixel(x, y, image.getPixel(x, height - 1 - y));
-                image.setPixel(x, height - 1 - y, top);
+        try (GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Renourished Delight icon", usage, width * height * pixelSize)) {
+            encoder.copyTextureToBuffer(texture, buffer, 0, () -> {}, 0);
+
+            try (GpuFence fence = encoder.createFence()) {
+                fence.awaitCompletion(Long.MAX_VALUE);
+            }
+            try (GpuBuffer.MappedView view = encoder.mapBuffer(buffer, true, false)) {
+                // GPU rows start at the bottom
+                for (int y = 0; y < height; y++) {
+                    for (int x = 0; x < width; x++) {
+                        image.setPixelABGR(x, height - 1 - y, view.data().getInt((x + y * width) * pixelSize));
+                    }
+                }
             }
         }
     }
