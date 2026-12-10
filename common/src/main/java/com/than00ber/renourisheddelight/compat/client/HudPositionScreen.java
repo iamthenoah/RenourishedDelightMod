@@ -187,6 +187,6 @@ public final class HudPositionScreen extends Screen {
         config.foodBarOffsetX = offsetX;
         config.foodBarOffsetY = offsetY;
         AutoConfig.getConfigHolder(ClientConfiguration.class).save();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 }

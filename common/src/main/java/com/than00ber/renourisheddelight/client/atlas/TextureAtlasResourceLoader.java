@@ -1,10 +1,12 @@
 package com.than00ber.renourisheddelight.client.atlas;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
-import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.CommandEncoder;
@@ -13,12 +15,10 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import com.than00ber.renourisheddelight.config.ClientConfiguration;
-import com.than00ber.renourisheddelight.mixin.client.MinecraftAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
@@ -35,6 +35,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector4f;
 
 import java.util.*;
 
@@ -136,10 +137,11 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         Minecraft minecraft = Minecraft.getInstance();
         ItemStack stack = new ItemStack(item);
 
-        RenderTarget target = new MainTarget(dimensions, dimensions);
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), 0, target.getDepthTexture(), 1.0);
-        RenderTarget main = minecraft.getMainRenderTarget();
-        ((MinecraftAccessor) minecraft).renourisheddelight$setMainRenderTarget(target);
+        RenderTarget target = new TextureTarget("Renourished Delight icon", dimensions, dimensions, true, GpuFormat.RGBA8_UNORM);
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(0F), target.getDepthTexture(), 0.0); // depth is reversed (near = 1)
+        // item draws land in our own target instead of the main one
+        RenderSystem.outputColorTextureOverride = target.getColorTextureView();
+        RenderSystem.outputDepthTextureOverride = target.getDepthTextureView();
 
         RenderSystem.backupProjectionMatrix();
         if (projection == null) projection = new ProjectionMatrixBuffer("renourisheddelight_atlas");
@@ -149,19 +151,17 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
 
         PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
-        poseStack.translate(8F, 8F, 150F); // 150 matches GuiGraphicsExtractor.renderItem z depth
+        poseStack.translate(8F, 8F, 0F); // centred, at the same depth vanilla item atlas uses
         poseStack.scale(1F, -1F, 1F); // flip Y to match screen coords
         poseStack.scale(16F, 16F, 16F); // scale to fill the 16x16 space
-        minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
+        minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_FLAT);
 
         try {
-            MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
             ItemStackRenderState state = new ItemStackRenderState();
             minecraft.getItemModelResolver().updateForTopItem(state, stack, ItemDisplayContext.GUI, null, null, 0);
-            FeatureRenderDispatcher dispatcher = minecraft.gameRenderer.getFeatureRenderDispatcher();
-            state.submit(poseStack, dispatcher.getSubmitNodeStorage(), 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
-            dispatcher.renderAllFeatures();
-            bufferSource.endBatch();
+            SubmitNodeStorage storage = new SubmitNodeStorage();
+            state.submit(poseStack, storage, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
+            minecraft.gameRenderer.featureRenderDispatcher().renderAllFeatures(storage);
 
             NativeImage image = new NativeImage(dimensions, dimensions, false);
             downloadTexture(target, image);
@@ -171,9 +171,10 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
             return null;
         } finally {
             poseStack.popPose();
-            minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
+            minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
             RenderSystem.restoreProjectionMatrix();
-            ((MinecraftAccessor) minecraft).renourisheddelight$setMainRenderTarget(main);
+            RenderSystem.outputColorTextureOverride = null;
+            RenderSystem.outputDepthTextureOverride = null;
             target.destroyBuffers();
         }
     }
@@ -184,16 +185,17 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         int width = image.getWidth();
         int height = image.getHeight();
-        int pixelSize = texture.getFormat().pixelSize();
+        int pixelSize = texture.getFormat().blockSize();
         int usage = GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST;
 
         try (GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Renourished Delight icon", usage, width * height * pixelSize)) {
             encoder.copyTextureToBuffer(texture, buffer, 0, () -> {}, 0);
 
             try (GpuFence fence = encoder.createFence()) {
+                encoder.submit(); // a fence can only be waited on once its commands are submitted
                 fence.awaitCompletion(Long.MAX_VALUE);
             }
-            try (GpuBuffer.MappedView view = encoder.mapBuffer(buffer, true, false)) {
+            try (GpuBufferSlice.MappedView view = buffer.map(true, false)) {
                 // GPU rows start at the bottom
                 for (int y = 0; y < height; y++) {
                     for (int x = 0; x < width; x++) {

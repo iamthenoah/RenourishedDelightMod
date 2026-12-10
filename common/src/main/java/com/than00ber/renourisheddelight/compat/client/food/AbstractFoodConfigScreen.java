@@ -342,7 +342,7 @@ public abstract class AbstractFoodConfigScreen extends Screen {
     @Override
     public void onClose() {
         if (editable) save();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override

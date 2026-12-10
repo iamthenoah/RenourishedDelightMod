@@ -194,7 +194,7 @@ public final class FoodItemConfigScreen extends AbstractFoodConfigScreen {
     }
 
     private void openBonuses(Item item) {
-        minecraft.setScreen(new FoodItemBonusScreen(this, item));
+        minecraft.gui.setScreen(new FoodItemBonusScreen(this, item));
     }
 
     private void resetItem(Item item) {

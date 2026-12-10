@@ -173,6 +173,6 @@ public abstract class AbstractMenuScreen extends Screen {
     @Override
     public void onClose() {
         save();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 }

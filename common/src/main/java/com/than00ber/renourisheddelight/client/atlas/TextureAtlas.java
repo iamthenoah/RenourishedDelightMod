@@ -45,7 +45,7 @@ public record TextureAtlas(Identifier name, Map<Item, Texture[]> textures) {
             int columns = Math.max(1, (count + rows - 1) / rows);
             int width = columns * dimensions * ICONS_PER_ROW;
             int height = rows * dimensions;
-            int max = RenderSystem.getDevice().getMaxTextureSize();
+            int max = RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSize();
 
             if (width > max || height > max) {
                 throw new IllegalStateException("atlas of " + width + "x" + height + " exceeds the maximum texture size of " + max);

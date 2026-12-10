@@ -3,7 +3,7 @@ package com.than00ber.renourisheddelight.neoforge.event;
 import com.than00ber.renourisheddelight.client.overlay.HealthBarCompat;
 import com.than00ber.renourisheddelight.food.DietHolder;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,7 +22,7 @@ public final class RenderEvent {
     @SubscribeEvent
     public static void onRenderGuiLayerEventPre(RenderGuiLayerEvent.Pre event) {
         if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH)) {
-            leftHeight = Minecraft.getInstance().gui.leftHeight;
+            leftHeight = Minecraft.getInstance().gui.hud.leftHeight;
         }
         if (event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)) {
             if (!(Minecraft.getInstance().player instanceof DietHolder holder) || holder.getDiet().getSlots().isEmpty()) {
@@ -37,10 +37,10 @@ public final class RenderEvent {
     @SubscribeEvent
     public static void onRenderGuiLayerEventPost(RenderGuiLayerEvent.Post event) {
         if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) && HealthBarCompat.compactHealthBar()) {
-            Gui gui = Minecraft.getInstance().gui;
+            Hud hud = Minecraft.getInstance().gui.hud;
 
-            if (gui.leftHeight != leftHeight) {
-                gui.leftHeight = leftHeight + ROW_HEIGHT;
+            if (hud.leftHeight != leftHeight) {
+                hud.leftHeight = leftHeight + ROW_HEIGHT;
             }
         }
     }

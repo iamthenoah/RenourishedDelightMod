@@ -61,7 +61,7 @@ public record FoodConfigSyncPayload(FoodConfig config, List<FoodItemEntry> prese
             if (minecraft.getConnection() instanceof FoodConfigHolder holder) {
                 holder.sync(payload.config(), payload.presets());
             }
-            if (minecraft.screen instanceof AbstractFoodConfigScreen screen) {
+            if (minecraft.gui.screen() instanceof AbstractFoodConfigScreen screen) {
                 screen.refresh();
             }
         }));

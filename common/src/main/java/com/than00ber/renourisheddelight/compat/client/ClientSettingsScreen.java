@@ -47,7 +47,7 @@ public final class ClientSettingsScreen extends AbstractMenuScreen {
     }
 
     private void addHudPositionButton(int x, int y, ClientConfiguration config) {
-        Button hudPositionButton = Button.builder(Component.translatable("config.renourisheddelight.client.hud_position"), button -> minecraft.setScreen(new HudPositionScreen(this)))
+        Button hudPositionButton = Button.builder(Component.translatable("config.renourisheddelight.client.hud_position"), button -> minecraft.gui.setScreen(new HudPositionScreen(this)))
                 .bounds(x, y, FIELD_WIDTH, BUTTON_HEIGHT)
                 .build();
         hudPositionButton.setTooltip(Tooltip.create(Component.translatable("config.renourisheddelight.client.hud_position.hint")));

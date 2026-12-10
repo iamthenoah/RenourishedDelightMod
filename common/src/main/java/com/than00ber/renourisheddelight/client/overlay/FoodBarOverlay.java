@@ -63,10 +63,10 @@ public final class FoodBarOverlay {
         return minecraft.player != null && !(minecraft.player.getVehicle() != null
                 && minecraft.player.getVehicle().showVehicleHealth())
                 && minecraft.gameMode != null
-                && !minecraft.options.hideGui
+                && !minecraft.gui.hud.isHidden()
                 && minecraft.gameMode.canHurtPlayer()
                 && minecraft.getCameraEntity() instanceof Player
-                && !(minecraft.screen instanceof HudPositionScreen);
+                && !(minecraft.gui.screen() instanceof HudPositionScreen);
     }
 
     public static void render(GuiGraphicsExtractor graphics, int right, int top) {
@@ -95,7 +95,7 @@ public final class FoodBarOverlay {
     }
 
     private static boolean updateBlink(int count) {
-        int tick = Minecraft.getInstance().gui.getGuiTicks();
+        int tick = Minecraft.getInstance().gui.hud.getGuiTicks();
 
         if (count < previousFoodCount) {
             foodBlinkEndTick = tick + BLINK_DURATION;
@@ -116,7 +116,7 @@ public final class FoodBarOverlay {
         Item item = targetItem(player);
 
         if (item != null) {
-            int tick = Minecraft.getInstance().gui.getGuiTicks() % PULSE_DURATION;
+            int tick = Minecraft.getInstance().gui.hud.getGuiTicks() % PULSE_DURATION;
             float time = (tick + partialTick) / PULSE_DURATION;
             float wave = (1.0F - Mth.cos(time * Mth.TWO_PI)) / 2.0F;
             float alpha = Mth.lerp(wave, PULSE_MIN_ALPHA, 1.0F);
@@ -155,7 +155,7 @@ public final class FoodBarOverlay {
     }
 
     private static void renderSlots(GuiGraphicsExtractor graphics, TextureAtlas atlas, int x, int y, List<ConsumableFoodInstance> slots, boolean blink, boolean hunger, boolean nourished, Preview preview) {
-        int tick = Minecraft.getInstance().gui.getGuiTicks();
+        int tick = Minecraft.getInstance().gui.hud.getGuiTicks();
         int globalIndex = 0;
         int cursor = x;
 

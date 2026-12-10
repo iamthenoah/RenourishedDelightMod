@@ -35,7 +35,7 @@ public final class ConfigMenuScreen extends AbstractMenuScreen {
     }
 
     private Button addLink(int x, int y, int width, String labelKey, Supplier<Screen> screen) {
-        return addRenderableWidget(Button.builder(Component.translatable(labelKey), button -> minecraft.setScreen(screen.get()))
+        return addRenderableWidget(Button.builder(Component.translatable(labelKey), button -> minecraft.gui.setScreen(screen.get()))
                 .bounds(x, y, width, BUTTON_HEIGHT)
                 .build());
     }
