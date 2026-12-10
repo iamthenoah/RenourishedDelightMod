@@ -21,7 +21,6 @@ import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -167,7 +166,7 @@ public class Diet {
     }
 
     private static int maxDecay() {
-        return FULL_NUTRITION - Mth.clamp(ServerConfiguration.getInstance().nutritionDecayFloor, 0, FULL_NUTRITION);
+        return FULL_NUTRITION - Math.clamp(ServerConfiguration.getInstance().nutritionDecayFloor, 0, FULL_NUTRITION);
     }
 
     public static boolean blocksEating(Player player, Item item) {
@@ -283,7 +282,7 @@ public class Diet {
     }
 
     private void nourish(ServerPlayer player) {
-        if (ServerConfiguration.getInstance().doNourishment && player.isHurt() && !slots.isEmpty()) {
+        if (ServerConfiguration.getInstance().doNourishment && player.canHealNaturally() && !slots.isEmpty()) {
             if (slots.stream().allMatch(Diet::isFresh)) {
                 player.addEffect(new MobEffectInstance(EffectRegistry.nourishment(), MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
             }
@@ -297,7 +296,7 @@ public class Diet {
     private boolean regenerate(ServerPlayer player) {
         GameRules rules = player.level().getGameRules();
 
-        if (!slots.isEmpty() && player.isHurt() && rules.get(GameRules.NATURAL_HEALTH_REGENERATION)) {
+        if (!slots.isEmpty() && player.canHealNaturally() && rules.get(GameRules.NATURAL_HEALTH_REGENERATION)) {
             if (ticksSinceDamage >= ServerConfiguration.getInstance().regenDelayAfterDamage) {
                 int interval = Math.max(1, ServerConfiguration.getInstance().regenHealthTickInterval);
                 if (++regen < interval) return false;

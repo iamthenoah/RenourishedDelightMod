@@ -2,7 +2,6 @@ package com.than00ber.renourisheddelight.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.than00ber.renourisheddelight.food.DietHolder;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -18,13 +17,13 @@ import java.util.List;
 
 public final class NutritionDecayCommand {
 
-    public static LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext registry) {
+    public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("decay")
                 .then(Commands.literal("reset")
                         .executes(context -> reset(context.getSource(), List.of(context.getSource().getPlayerOrException()), null))
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(context -> reset(context.getSource(), EntityArgument.getPlayers(context, "targets"), null))
-                                .then(Commands.argument("item", ItemArgument.item(registry))
+                                .then(Commands.argument("item", ItemArgument.item())
                                         .executes(context -> reset(context.getSource(), EntityArgument.getPlayers(context, "targets"), ItemArgument.getItem(context, "item").item().value())))));
     }
 

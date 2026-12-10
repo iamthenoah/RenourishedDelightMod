@@ -8,8 +8,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 
 @EventBusSubscriber(Dist.CLIENT)
 public final class RenderEvent {
@@ -20,11 +20,11 @@ public final class RenderEvent {
     private static int leftHeight;
 
     @SubscribeEvent
-    public static void onRenderGuiLayerEventPre(RenderGuiLayerEvent.Pre event) {
-        if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH)) {
+    public static void onRenderHudLayerEventPre(RenderHudLayerEvent.Pre event) {
+        if (event.getName().equals(VanillaHudLayers.PLAYER_HEALTH)) {
             leftHeight = Minecraft.getInstance().gui.hud.leftHeight;
         }
-        if (event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)) {
+        if (event.getName().equals(VanillaHudLayers.FOOD_LEVEL)) {
             if (!(Minecraft.getInstance().player instanceof DietHolder holder) || holder.getDiet().getSlots().isEmpty()) {
                 event.setCanceled(true);
             }
@@ -35,8 +35,8 @@ public final class RenderEvent {
     }
 
     @SubscribeEvent
-    public static void onRenderGuiLayerEventPost(RenderGuiLayerEvent.Post event) {
-        if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) && HealthBarCompat.compactHealthBar()) {
+    public static void onRenderHudLayerEventPost(RenderHudLayerEvent.Post event) {
+        if (event.getName().equals(VanillaHudLayers.PLAYER_HEALTH) && HealthBarCompat.compactHealthBar()) {
             Hud hud = Minecraft.getInstance().gui.hud;
 
             if (hud.leftHeight != leftHeight) {

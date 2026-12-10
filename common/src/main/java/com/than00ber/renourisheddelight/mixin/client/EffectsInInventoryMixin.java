@@ -13,7 +13,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringUtil;
@@ -75,7 +75,7 @@ public abstract class EffectsInInventoryMixin {
         ConsumableFoodInstance hovered = null;
 
         for (ConsumableFoodInstance slot : slots) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EFFECT_BACKGROUND_SPRITE, x, y, panelWidth, PANEL_HEIGHT);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, EFFECT_BACKGROUND_SPRITE, x, y, panelWidth, PANEL_HEIGHT);
 
             if (!large && mouseX >= x && mouseX < x + panelWidth && mouseY >= y && mouseY < y + PANEL_HEIGHT) {
                 hovered = slot;

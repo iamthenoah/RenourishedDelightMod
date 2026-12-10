@@ -91,11 +91,11 @@ public final class DurationMultiplierScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         for (MultiplierRow row : rows) {
             row.multiplier().setTextColor(isValid(row.multiplier().getValue()) ? NORMAL_TEXT_COLOR : INVALID_TEXT_COLOR);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     @Override

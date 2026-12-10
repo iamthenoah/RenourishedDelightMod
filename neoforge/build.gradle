@@ -29,3 +29,5 @@ processResources {
         expand(properties)
     }
 }
+
+loom { runs { client { programArgs "--quickPlaySingleplayer", "New World (3)" } } }

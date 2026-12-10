@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -148,7 +147,7 @@ public abstract class AbstractMenuScreen extends Screen {
         }
 
         public void setInt(int value) {
-            current = Mth.clamp(value, min, max);
+            current = Math.clamp(value, min, max);
             this.value = max > min ? (current - min) / (double) (max - min) : 0.0;
             updateMessage();
         }
@@ -165,8 +164,8 @@ public abstract class AbstractMenuScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, top - TITLE_GAP, 0xFFFFFFFF);
     }
 

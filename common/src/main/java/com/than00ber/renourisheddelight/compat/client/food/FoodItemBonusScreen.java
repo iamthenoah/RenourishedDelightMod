@@ -244,9 +244,11 @@ public final class FoodItemBonusScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         applyValidationColors();
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         renderTooltips(graphics, mouseX, mouseY);
     }
 

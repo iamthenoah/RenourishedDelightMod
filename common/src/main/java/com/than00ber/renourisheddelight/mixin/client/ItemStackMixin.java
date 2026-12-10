@@ -124,7 +124,7 @@ public abstract class ItemStackMixin {
 
     @Unique
     private static MutableComponent renourisheddelight$nutritionBar(int nutrition) {
-        int tier = Mth.clamp(nutrition * NUTRITION_TIERS.length / Diet.FULL_NUTRITION, 0, NUTRITION_TIERS.length - 1);
+        int tier = Math.clamp(nutrition * NUTRITION_TIERS.length / Diet.FULL_NUTRITION, 0, NUTRITION_TIERS.length - 1);
         int filled = tier + 1;
         int color = renourisheddelight$nutritionColor(nutrition);
         MutableComponent bar = Component.literal(" ").append(Component.literal(NUTRITION_FILLED.repeat(filled)).withStyle(style -> style.withColor(color)));

@@ -8,13 +8,13 @@ import com.than00ber.renourisheddelight.food.AttributeBonus;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -91,7 +91,7 @@ public record FoodConfigSyncPayload(FoodConfig config, List<FoodItemEntry> prese
 
         public static void init() {
             NetworkManager.registerReceiver(NetworkManager.c2s(), Edit.TYPE, Edit.CODEC, (payload, context) -> context.queue(() -> {
-                if (context.getPlayer() instanceof ServerPlayer player && Commands.LEVEL_GAMEMASTERS.check(player.permissions())) {
+                if (context.getPlayer() instanceof ServerPlayer player && player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
                     MinecraftServer server = player.level().getServer();
 
                     if (server != null) {

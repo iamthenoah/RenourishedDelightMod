@@ -19,6 +19,7 @@ import com.than00ber.renourisheddelight.config.ClientConfiguration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -28,7 +29,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
-import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
@@ -162,7 +162,7 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
             state.submit(poseStack, storage, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
             // item draws land in our own target through a render pass on it
             try (FeatureRenderDispatcher.PreparedFrame frame = minecraft.gameRenderer.featureRenderDispatcher().prepareFrame(storage);
-                    RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Renourished Delight icon", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+                    RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Renourished Delight icon", RenderPassLayouts.COLOR_DEPTH, target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
                 RenderSystem.bindDefaultUniforms(pass);
                 FeatureRenderDispatcher.renderAllFeatures(pass, frame);
             }
@@ -191,7 +191,7 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         int usage = GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST;
 
         try (GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Renourished Delight icon", usage, width * height * pixelSize)) {
-            encoder.copyTextureToBuffer(texture, buffer, 0, () -> {}, 0);
+            encoder.copyTextureToBuffer(texture, buffer, 0, 0);
 
             try (GpuFence fence = encoder.createFence()) {
                 encoder.submit(); // a fence can only be waited on once its commands are submitted
@@ -304,7 +304,7 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
 
                 if (a != 0) {
                     float t = (float) Math.pow((brightness(pixel) - minBrightness) / range, 0.7);
-                    int index = Mth.clamp((int) (t * (palette.length - 1)), 0, palette.length - 1);
+                    int index = Math.clamp((int) (t * (palette.length - 1)), 0, palette.length - 1);
                     output.setPixel(x, y, (a << 24) | (palette[index] & 0x00FFFFFF));
                 } else {
                     output.setPixel(x, y, 0x00000000);

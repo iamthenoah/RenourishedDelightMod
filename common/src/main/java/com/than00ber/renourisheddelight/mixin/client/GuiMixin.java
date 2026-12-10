@@ -22,7 +22,7 @@ public abstract class GuiMixin {
 
     @Unique private static final int HEART_SIZE = 9;
 
-    @Shadow @Final private RandomSource random;
+    @Shadow @Final private RandomSource healthExtractionRandom;
     @Shadow private int tickCount;
 
     @Unique private boolean renourisheddelight$clipActive;
@@ -37,7 +37,7 @@ public abstract class GuiMixin {
         renourisheddelight$clipBlinking = highlight;
 
         if (HealthBarCompat.compactHealthBar()) {
-            CompactHealthBar.render(guiGraphics, player, random, left, top, tickCount, regenIndex >= 0, maxHealth, health, displayHealth, absorptionAmount, highlight);
+            CompactHealthBar.render(guiGraphics, player, healthExtractionRandom, left, top, tickCount, regenIndex >= 0, maxHealth, health, displayHealth, absorptionAmount, highlight);
             callback.cancel();
             return;
         }

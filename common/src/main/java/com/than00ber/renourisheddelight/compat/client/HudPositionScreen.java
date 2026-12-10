@@ -108,8 +108,9 @@ public final class HudPositionScreen extends Screen {
         int minY = 1 - anchorY();
         int maxY = screenHeight - boxHeight - 1 - anchorY();
 
-        offsetX = Math.clamp(offsetX, minX, maxX);
-        offsetY = Math.clamp(offsetY, minY, maxY);
+        // not Math.clamp, which throws when the window is smaller than the box
+        offsetX = Math.max(minX, Math.min(offsetX, maxX));
+        offsetY = Math.max(minY, Math.min(offsetY, maxY));
     }
 
     private boolean isHoveringHud(double mouseX, double mouseY) {
@@ -119,7 +120,7 @@ public final class HudPositionScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if (Minecraft.getInstance().level == null) {
             graphics.fill(0, 0, width, height, 0xFF101010);
         }
@@ -132,11 +133,11 @@ public final class HudPositionScreen extends Screen {
         graphics.centeredText(font, title, width / 2, centerY - 10, 0xFFFFFFFF);
         graphics.centeredText(font, Component.translatable("config.renourisheddelight.client.hud_position.hint").withStyle(ChatFormatting.GRAY), width / 2, centerY + 10, 0xFFAAAAAA);
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
     }
 
     @Override

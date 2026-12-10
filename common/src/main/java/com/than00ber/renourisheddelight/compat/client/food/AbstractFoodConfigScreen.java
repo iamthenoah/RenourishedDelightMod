@@ -13,9 +13,9 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.permissions.Permissions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -74,7 +74,7 @@ public abstract class AbstractFoodConfigScreen extends Screen {
         this.config = config;
         this.presets = holder.getPresets();
         this.inWorld = minecraft.getConnection() instanceof FoodConfigHolder;
-        this.editable = !inWorld || (minecraft.player != null && Commands.LEVEL_GAMEMASTERS.check(minecraft.player.permissions()));
+        this.editable = !inWorld || (minecraft.player != null && minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
     }
 
     private static FoodConfigHolder resolveHolder() {
@@ -301,14 +301,17 @@ public abstract class AbstractFoodConfigScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         guiGraphics.fill(0, 54 + 1, width, height - 60, 0x40000000);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTick = graphics.partialTicks();
+        super.extractRenderState(graphics);
         renderPanelChrome(graphics);
         graphics.centeredText(font, title, width / 2, TITLE_Y, 0xFFFFFFFF);
 
