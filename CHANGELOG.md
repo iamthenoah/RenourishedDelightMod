@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.4.0 · release
+*2026-12-10 · Minecraft 1.21.3 – 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3*
+
+### Added
+- added support for Minecraft 1.21.3 through 1.21.11 (Fabric and NeoForge)
+- added support for Minecraft 26.1.2, 26.2 and 26.3 (Fabric and NeoForge)
+- added support for Minecraft 26.1 and 26.1.1 (Fabric only, as no Architectury build works with NeoForge on these versions)
+- added splash and lingering Potions of Nourishment, brewed with gunpowder and dragon's breath (26.3)
+
+### Fixes
+- fixed the Food Presets data pack missing from the create world screen and some worlds (Fabric)
+- fixed the Food Presets data pack being flagged as made for an older version
+- fixed a crash when joining a world caused by food presets and item icons loading before item components were ready (26.1.2+)
+- fixed the mod icon missing from the NeoForge mod list (26.2+)
+
+---
+
 ## 3.3.0 · release
 *2026-12-10 · Minecraft 1.20.1, 1.21.1, 1.21.2*
 
