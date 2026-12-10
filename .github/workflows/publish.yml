@@ -4,8 +4,11 @@ on:
   release:
     types: [published]
 
+env:
+  MODRINTH_ID: YDWv8k6N
+
 jobs:
-  publish:
+  description:
     runs-on: ubuntu-latest
 
     permissions:
@@ -14,6 +17,93 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Sync Description
+        uses: funnyboy-roks/modrinth-auto-desc@v1.7
+        with:
+          auth-token: ${{ secrets.MODRINTH_TOKEN }}
+          slug: ${{ env.MODRINTH_ID }}
+          readme: COVER.md
+
+  versions:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+
+    steps:
+      - name: Read Versions
+        id: versions
+        run: | # versions=["1.20.1","1.21.1"]
+          versions=$(gh api "repos/$GITHUB_REPOSITORY/branches" --paginate --jq '.[].name' | sed -n 's|^sources/||p')
+          echo "versions=$(jq -Rnc '[inputs]' <<< "$versions")" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  bump:
+    needs: versions
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    strategy:
+      matrix:
+        game: ${{ fromJSON(needs.versions.outputs.versions) }}
+
+    env:
+      VERSION: ${{ matrix.game }}_${{ github.event.release.tag_name }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: sources/${{ matrix.game }}
+
+      - name: Write Properties
+        uses: christian-draeger/write-properties@1.1.0
+        with:
+          path: gradle.properties
+          property: modVersion
+          value: ${{ env.VERSION }}
+
+      - name: Commit Properties
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: Bump modVersion to ${{ env.VERSION }}
+          file_pattern: gradle.properties
+
+  publish:
+    needs: [versions, bump]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ${{ fromJSON(needs.versions.outputs.versions) }}
+        loader: [fabric, forge, neoforge]
+
+    env:
+      VERSION: ${{ matrix.game }}_${{ github.event.release.tag_name }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: sources/${{ matrix.game }}
+
+      - name: Checkout Changelog
+        uses: actions/checkout@v4
+        with:
+          path: master
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
@@ -24,23 +114,25 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Make Gradlew Executable
-        run: chmod +x ./gradlew
-
-      - name: Build Neoforge
-        run: ./gradlew :neoforge:remapJar
-
-      - name: Build Fabric
-        run: ./gradlew :fabric:remapJar
-
-      - name: Publish Neoforge to Modrinth
-        run: ./gradlew :neoforge:modrinth
+      - name: Building on ${{ matrix.loader }}
+        if: hashFiles(format('{0}/build.gradle', matrix.loader))
+        run: bash gradlew :$LOADER:remapJar
         env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          CHANGELOG: ${{ github.event.release.body }}
+          LOADER: ${{ matrix.loader }}
 
-      - name: Publish Fabric to Modrinth
-        run: ./gradlew :fabric:modrinth
-        env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          CHANGELOG: ${{ github.event.release.body }}
+      - name: Publishing on ${{ matrix.loader }}
+        if: hashFiles(format('{0}/build.gradle', matrix.loader))
+        uses: Kira-NT/mc-publish@v3.3.2
+        with:
+          modrinth-id: ${{ env.MODRINTH_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: ${{ matrix.loader }}/build/libs/*-${{ env.VERSION }}.jar
+          name: ${{ env.VERSION }}
+          version: ${{ env.VERSION }}
+          changelog-file: master/CHANGELOG.md
+          loaders: ${{ matrix.loader }}
+          game-versions: ${{ matrix.game }}
+          dependencies: |
+            architectury-api(required){modrinth:lhGA9TYQ}
+            cloth-config(required){modrinth:9s6osm5g}
+            ${{ matrix.loader == 'fabric' && 'modmenu(optional){modrinth:mOgUt4GM}' || '' }}

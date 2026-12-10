@@ -1,9 +1,9 @@
-<img width="100%" alt="Renourished Delight" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/docs/assets/title.png" />
+<img width="100%" alt="Renourished Delight" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/assets/title.png" />
 
 <p align="center">Replaces the hunger bar with a beautiful food bar that shows what you ate</p>
 
 <p align="center">
-<img width="50%" alt="food bar" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/docs/assets/plug-and-play.png" />
+<img width="50%" alt="food bar" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/assets/plug-and-play.png" />
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@ The hunger bar becomes a food bar. Every food item consumed takes its own slot a
 <table width="100%" border="0" cellspacing="0" cellpadding="18">
 <tr>
 <td width="45%" valign="middle">
-<img width="100%" alt="automatic downscale" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/docs/assets/automatic_downscale.png" />
+<img width="100%" alt="automatic downscale" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/assets/automatic_downscale.png" />
 </td>
 <td width="55%" valign="middle">
 <h3>Cross-mod/resourcepack Compatible</h3>
@@ -33,7 +33,7 @@ Food icons are generated, each one is rendered from the item's own texture at lo
 Every food item consumed gives you increased max health for a set duration. Like the textures, these attributes are also generated based on the food's nutrition and saturation. The more varity you eat, the more max health you'll receive.</p>
 </td>
 <td width="45%" valign="middle">
-<img width="100%" alt="food tooltip" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/docs/assets/tooltip.png" />
+<img width="100%" alt="food tooltip" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/assets/tooltip.png" />
 </td>
 </tr>
 </table>
@@ -41,7 +41,7 @@ Every food item consumed gives you increased max health for a set duration. Like
 <table width="100%" border="0" cellspacing="0" cellpadding="18">
 <tr>
 <td width="45%" valign="middle">
-<img width="100%" alt="nutrition decay" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/docs/assets/nutrition.png" />
+<img width="100%" alt="nutrition decay" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/assets/nutrition.png" />
 </td>
 <td width="55%" valign="middle">
 <h3>Nutrition Decay (Optional)</h3>
@@ -76,7 +76,7 @@ Not happy with the attributes or duration? Want to make certain food items speci
 </p>
 </td>
 <td width="45%" valign="middle">
-<img width="100%" alt="food item settings" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/docs/assets/highly_configurable.png" />
+<img width="100%" alt="food item settings" src="https://raw.githubusercontent.com/iamthenoah/RenourishedDelightMod/master/assets/highly_configurable.png" />
 </td>
 </tr>
 </table>
