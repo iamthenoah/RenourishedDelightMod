@@ -45,12 +45,12 @@ public record TextureAtlas(ResourceLocation name, Map<Item, Texture[]> textures)
             int columns = Math.max(1, (count + rows - 1) / rows);
             int width = columns * dimensions * ICONS_PER_ROW;
             int height = rows * dimensions;
-            int max = RenderSystem.maxSupportedTextureSize();
+            int max = RenderSystem.getDevice().getMaxTextureSize();
 
             if (width > max || height > max) {
                 throw new IllegalStateException("atlas of " + width + "x" + height + " exceeds the maximum texture size of " + max);
             }
-            this.texture = new DynamicTexture(new NativeImage(width, height, true));
+            this.texture = new DynamicTexture(() -> "Renourished Delight " + name + " atlas", new NativeImage(width, height, true));
             // unique per build, as the previous atlas is released only after the new one is registered
             this.name = RenourishedDelightMod.key("atlas/" + name + "_" + COUNTER.getAndIncrement());
             Minecraft.getInstance().getTextureManager().register(this.name, texture);

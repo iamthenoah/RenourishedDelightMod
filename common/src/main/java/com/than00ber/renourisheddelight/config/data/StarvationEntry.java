@@ -47,7 +47,7 @@ public final class StarvationEntry {
     }
 
     public static StarvationEntry load(CompoundTag tag) {
-        return new StarvationEntry(tag.getString("Effect"), tag.getInt("After"), tag.getInt("Amplifier"), tag.getInt("Max"));
+        return new StarvationEntry(tag.getStringOr("Effect", ""), tag.getIntOr("After", 0), tag.getIntOr("Amplifier", 0), tag.getIntOr("Max", 0));
     }
 
     public static List<StarvationEntry> defaults() {

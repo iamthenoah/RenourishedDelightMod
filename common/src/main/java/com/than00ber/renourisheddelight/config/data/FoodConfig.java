@@ -143,7 +143,7 @@ public final class FoodConfig {
     private static <T> List<T> loadAll(CompoundTag tag, String key, Function<CompoundTag, T> deserializer) {
         List<T> entries = new ArrayList<>();
 
-        for (Tag entry : tag.getList(key, Tag.TAG_COMPOUND)) {
+        for (Tag entry : tag.getListOrEmpty(key)) {
             entries.add(deserializer.apply((CompoundTag) entry));
         }
         return entries;

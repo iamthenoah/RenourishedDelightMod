@@ -1,6 +1,8 @@
 package com.than00ber.renourisheddelight.client.atlas;
 
 import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.blaze3d.opengl.GlTexture;
 import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.Lighting;
@@ -28,6 +30,7 @@ import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -120,11 +123,9 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         ItemStack stack = new ItemStack(item);
 
         RenderTarget target = new MainTarget(dimensions, dimensions);
-        target.setClearColor(0F, 0F, 0F, 0F);
-        target.clear();
+        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), 0, target.getDepthTexture(), 1.0);
         RenderTarget main = minecraft.getMainRenderTarget();
         ((MinecraftAccessor) minecraft).renourisheddelight$setMainRenderTarget(target);
-        target.bindWrite(true);
 
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, 16, 16, 0, -1000, 1000), ProjectionType.ORTHOGRAPHIC);
@@ -139,14 +140,12 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         try {
             MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
             ItemStackRenderState state = new ItemStackRenderState();
-            minecraft.getItemModelResolver().updateForTopItem(state, stack, ItemDisplayContext.GUI, false, null, null, 0);
+            minecraft.getItemModelResolver().updateForTopItem(state, stack, ItemDisplayContext.GUI, null, null, 0);
             state.render(poseStack, bufferSource, 0xF000F0, OverlayTexture.NO_OVERLAY);
             bufferSource.endBatch();
 
             NativeImage image = new NativeImage(dimensions, dimensions, false);
-            target.bindRead();
-            image.downloadTexture(0, false);
-            image.flipY();
+            downloadTexture(target, image);
             return image;
         } catch (Exception exception) {
             return null;
@@ -155,8 +154,27 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
             Lighting.setupFor3DItems();
             RenderSystem.restoreProjectionMatrix();
             ((MinecraftAccessor) minecraft).renourisheddelight$setMainRenderTarget(main);
-            main.bindWrite(true);
             target.destroyBuffers();
+        }
+    }
+
+    // a synchronous read, as CommandEncoder.copyTextureToBuffer only reports back on a later frame
+    private static void downloadTexture(RenderTarget target, NativeImage image) {
+        GlStateManager._bindTexture(((GlTexture) target.getColorTexture()).glId());
+        GlStateManager._pixelStore(GL11.GL_PACK_ALIGNMENT, image.format().components());
+        GL11.glGetTexImage(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, image.getPointer());
+        GlStateManager._bindTexture(0);
+
+        // GL rows start at the bottom
+        int width = image.getWidth();
+        int height = image.getHeight();
+
+        for (int y = 0; y < height / 2; y++) {
+            for (int x = 0; x < width; x++) {
+                int top = image.getPixel(x, y);
+                image.setPixel(x, y, image.getPixel(x, height - 1 - y));
+                image.setPixel(x, height - 1 - y, top);
+            }
         }
     }
 

@@ -5,16 +5,19 @@ import com.than00ber.renourisheddelight.config.data.FoodConfig;
 import com.than00ber.renourisheddelight.config.data.FoodConfigHolder;
 import com.than00ber.renourisheddelight.config.data.FoodItemEntry;
 import com.than00ber.renourisheddelight.data.FoodConfigReloadListener;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 public final class FoodConfigSavedData extends SavedData implements FoodConfigHolder {
 
-    private static final String ID = "renourisheddelight_food_config";
+    private static final SavedDataType<FoodConfigSavedData> TYPE = new SavedDataType<>(
+            "renourisheddelight_food_config",
+            () -> new FoodConfigSavedData(new FoodConfig(CommonConfiguration.getInstance().getFoodConfig())),
+            CompoundTag.CODEC.xmap(tag -> new FoodConfigSavedData(FoodConfig.load(tag)), data -> data.config.save(new CompoundTag())),
+            DataFixTypes.LEVEL);
 
     private final FoodConfig config;
 
@@ -24,11 +27,7 @@ public final class FoodConfigSavedData extends SavedData implements FoodConfigHo
     }
 
     public static FoodConfigSavedData get(MinecraftServer server) {
-        SavedData.Factory<FoodConfigSavedData> factory = new SavedData.Factory<>(
-                () -> new FoodConfigSavedData(new FoodConfig(CommonConfiguration.getInstance().getFoodConfig())),
-                (tag, provider) -> new FoodConfigSavedData(FoodConfig.load(tag)),
-                DataFixTypes.LEVEL);
-        return server.overworld().getDataStorage().computeIfAbsent(factory, ID);
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
     @Override
@@ -54,10 +53,5 @@ public final class FoodConfigSavedData extends SavedData implements FoodConfigHo
         }
         if (changed) setDirty();
         return changed;
-    }
-
-    @Override
-    public @NotNull CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
-        return config.save(tag);
     }
 }

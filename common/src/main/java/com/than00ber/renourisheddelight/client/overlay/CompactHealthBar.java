@@ -1,6 +1,5 @@
 package com.than00ber.renourisheddelight.client.overlay;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -35,12 +34,10 @@ public final class CompactHealthBar {
         int filled = fill(health, max);
         int shielded = fill(health + absorption, max);
 
-        RenderSystem.enableBlend();
         blit(graphics, container(hardcore, highlight), left, top, offsets, 0, FULL);
         blit(graphics, heart(shield, hardcore, false), left, top, offsets, filled, shielded);
         if (highlight) blit(graphics, heart(type, hardcore, true), left, top, offsets, 0, fill(displayHealth, max));
         blit(graphics, heart(type, hardcore, false), left, top, offsets, 0, filled);
-        RenderSystem.disableBlend();
     }
 
     private static void blit(GuiGraphics graphics, ResourceLocation sprite, int left, int top, int[] offsets, int from, int to) {

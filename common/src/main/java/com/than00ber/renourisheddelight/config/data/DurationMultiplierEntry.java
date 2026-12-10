@@ -35,7 +35,7 @@ public final class DurationMultiplierEntry {
     }
 
     public static DurationMultiplierEntry load(CompoundTag tag) {
-        return new DurationMultiplierEntry(tag.getString("Attribute"), tag.getDouble("Multiplier"));
+        return new DurationMultiplierEntry(tag.getStringOr("Attribute", ""), tag.getDoubleOr("Multiplier", 0));
     }
 
     public static @Nullable DurationMultiplierEntry get(List<DurationMultiplierEntry> entries, String attributeId) {

@@ -110,10 +110,10 @@ public record ConsumableFoodInstance(Item item, List<AttributeModifierInstance> 
     }
 
     public static ConsumableFoodInstance load(CompoundTag compoundTag) {
-        Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(compoundTag.getString("Item")));
+        Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(compoundTag.getStringOr("Item", "")));
         List<AttributeModifierInstance> attributes = new ArrayList<>();
 
-        for (Tag tag : compoundTag.getList("Attributes", Tag.TAG_COMPOUND)) {
+        for (Tag tag : compoundTag.getListOrEmpty("Attributes")) {
             AttributeModifierInstance bonus = AttributeModifierInstance.load((CompoundTag) tag);
             if (bonus != null) attributes.add(bonus);
         }

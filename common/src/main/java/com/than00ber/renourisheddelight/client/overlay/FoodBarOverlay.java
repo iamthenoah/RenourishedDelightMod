@@ -1,6 +1,5 @@
 package com.than00ber.renourisheddelight.client.overlay;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.than00ber.renourisheddelight.client.atlas.Texture;
 import com.than00ber.renourisheddelight.client.atlas.TextureAtlas;
 import com.than00ber.renourisheddelight.client.atlas.TextureAtlasResourceLoader;
@@ -160,14 +159,11 @@ public final class FoodBarOverlay {
         int globalIndex = 0;
         int cursor = x;
 
-        RenderSystem.enableBlend();
-
         for (Map.Entry<ConsumableFoodInstance, Integer> entry : computeShares(slots).entrySet()) {
             renderFood(graphics, atlas, cursor, y, entry.getKey(), entry.getValue(), tick, blink, hunger, nourished, preview, globalIndex);
             cursor += ICON_WIDTH * entry.getValue();
             globalIndex += entry.getValue();
         }
-        RenderSystem.disableBlend();
     }
 
     private static void renderFood(GuiGraphics graphics, TextureAtlas atlas, int x, int y, ConsumableFoodInstance instance, int size, int tick, boolean blink, boolean hunger, boolean nourished, Preview preview, int globalIndexStart) {

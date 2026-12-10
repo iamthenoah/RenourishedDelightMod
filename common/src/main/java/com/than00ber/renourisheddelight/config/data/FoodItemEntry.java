@@ -42,10 +42,10 @@ public final class FoodItemEntry {
 
     public static FoodItemEntry load(CompoundTag tag) {
         List<AttributeBonus> bonuses = new ArrayList<>();
-        for (Tag bonus : tag.getList("Attributes", Tag.TAG_COMPOUND)) {
+        for (Tag bonus : tag.getListOrEmpty("Attributes")) {
             bonuses.add(AttributeBonus.load((CompoundTag) bonus));
         }
-        return new FoodItemEntry(tag.getString("Item"), bonuses);
+        return new FoodItemEntry(tag.getStringOr("Item", ""), bonuses);
     }
 
     public static @Nullable FoodItemEntry get(List<FoodItemEntry> entries, Item item) {

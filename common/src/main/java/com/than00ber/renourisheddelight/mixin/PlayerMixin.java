@@ -162,10 +162,10 @@ public abstract class PlayerMixin extends LivingEntity implements DietHolder {
 
     @Inject(method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("TAIL"))
     private void renourisheddelight$readAdditionalSaveData(CompoundTag compoundTag, CallbackInfo callback) {
-        entityData.set(DIET_ACCESSOR, Diet.load(compoundTag.getCompound("Diet")), true);
+        entityData.set(DIET_ACCESSOR, Diet.load(compoundTag.getCompoundOrEmpty("Diet")), true);
 
         if (compoundTag.contains("AppliedBaseHealth")) {
-            renourisheddelight$appliedBaseHealth = compoundTag.getDouble("AppliedBaseHealth");
+            renourisheddelight$appliedBaseHealth = compoundTag.getDoubleOr("AppliedBaseHealth", 0);
         }
     }
 }

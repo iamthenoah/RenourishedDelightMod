@@ -436,21 +436,21 @@ public class Diet {
 
     public static Diet load(CompoundTag tag) {
         Diet diet = new Diet();
-        ListTag list = tag.getList("Slots", Tag.TAG_COMPOUND);
-        diet.ticksSinceDamage = tag.getInt("TicksSinceDamage");
-        diet.regen = tag.getInt("Regen");
-        diet.starving = tag.getInt("Starving");
-        diet.decaying = !tag.contains("Decaying") || tag.getBoolean("Decaying");
-        diet.capacity = tag.getInt("Capacity");
-        diet.replacing = !tag.contains("Replacing") || tag.getBoolean("Replacing");
-        diet.toppingUp = !tag.contains("ToppingUp") || tag.getBoolean("ToppingUp");
-        diet.restricted = tag.getBoolean("Restricted");
+        ListTag list = tag.getListOrEmpty("Slots");
+        diet.ticksSinceDamage = tag.getIntOr("TicksSinceDamage", 0);
+        diet.regen = tag.getIntOr("Regen", 0);
+        diet.starving = tag.getIntOr("Starving", 0);
+        diet.decaying = !tag.contains("Decaying") || tag.getBooleanOr("Decaying", false);
+        diet.capacity = tag.getIntOr("Capacity", 0);
+        diet.replacing = !tag.contains("Replacing") || tag.getBooleanOr("Replacing", false);
+        diet.toppingUp = !tag.contains("ToppingUp") || tag.getBooleanOr("ToppingUp", false);
+        diet.restricted = tag.getBooleanOr("Restricted", false);
         list.forEach(x -> diet.slots.add(ConsumableFoodInstance.load((CompoundTag) x)));
 
-        for (Tag entry : tag.getList("Depletion", Tag.TAG_COMPOUND)) {
+        for (Tag entry : tag.getListOrEmpty("Depletion")) {
             CompoundTag stored = (CompoundTag) entry;
-            Item item = resolveItem(stored.getString("Item"));
-            if (item != null) diet.depletion.put(item, stored.getInt("Value"));
+            Item item = resolveItem(stored.getStringOr("Item", ""));
+            if (item != null) diet.depletion.put(item, stored.getIntOr("Value", 0));
         }
         return diet;
     }

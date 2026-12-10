@@ -21,7 +21,7 @@ public abstract class LocalPlayerMixin {
         }
     }
 
-    @Inject(method = "hasEnoughFoodToStartSprinting", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "hasEnoughFoodToSprint", at = @At("HEAD"), cancellable = true)
     private void renourisheddelight$blockSprinting(CallbackInfoReturnable<Boolean> callback) {
         if (!NoSprintPayload.canSprint()) {
             callback.setReturnValue(false);

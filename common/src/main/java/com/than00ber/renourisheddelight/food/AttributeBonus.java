@@ -54,7 +54,7 @@ public final class AttributeBonus {
     }
 
     public static AttributeBonus load(CompoundTag tag) {
-        return new AttributeBonus(tag.getString("Attribute"), tag.getString("Operation"), tag.getDouble("Amount"), tag.getInt("Duration"));
+        return new AttributeBonus(tag.getStringOr("Attribute", ""), tag.getStringOr("Operation", ""), tag.getDoubleOr("Amount", 0), tag.getIntOr("Duration", 0));
     }
 
     public static List<AttributeBonus> defaults(Item item) {

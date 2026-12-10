@@ -48,18 +48,19 @@ public final class AttributeModifierInstance {
     public static CompoundTag save(AttributeModifierInstance instance) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("Attribute", BuiltInRegistries.ATTRIBUTE.getKey(instance.attribute.value()).toString());
-        compoundTag.put("Modifier", instance.modifier.save());
+        compoundTag.store("Modifier", AttributeModifier.CODEC, instance.modifier);
         compoundTag.putInt("Duration", instance.duration);
         compoundTag.putInt("Time", instance.time);
         return compoundTag;
     }
 
     public static @Nullable AttributeModifierInstance load(CompoundTag compoundTag) {
-        Holder<Attribute> holder = ConsumableFoodInstance.resolveAttribute(compoundTag.getString("Attribute"));
+        Holder<Attribute> holder = ConsumableFoodInstance.resolveAttribute(compoundTag.getStringOr("Attribute", ""));
         if (holder == null) return null;
-        AttributeModifier modifier = AttributeModifier.load(compoundTag.getCompound("Modifier"));
-        int duration = compoundTag.getInt("Duration");
-        int time = compoundTag.getInt("Time");
+        AttributeModifier modifier = compoundTag.read("Modifier", AttributeModifier.CODEC).orElse(null);
+        if (modifier == null) return null;
+        int duration = compoundTag.getIntOr("Duration", 0);
+        int time = compoundTag.getIntOr("Time", 0);
         return new AttributeModifierInstance(holder, modifier, duration, time);
     }
 }
