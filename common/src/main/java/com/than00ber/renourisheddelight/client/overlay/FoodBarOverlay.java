@@ -9,7 +9,7 @@ import com.than00ber.renourisheddelight.config.data.FoodConfigHolder;
 import com.than00ber.renourisheddelight.food.*;
 import com.than00ber.renourisheddelight.registry.EffectRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -69,7 +69,7 @@ public final class FoodBarOverlay {
                 && !(minecraft.screen instanceof HudPositionScreen);
     }
 
-    public static void render(GuiGraphics graphics, int right, int top) {
+    public static void render(GuiGraphicsExtractor graphics, int right, int top) {
         int left = right - BAR_WIDTH;
         Matrix3x2f pose = graphics.pose();
         anchorShiftX = left + Math.round(pose.m20()) - defaultAnchorX(graphics.guiWidth());
@@ -104,7 +104,7 @@ public final class FoodBarOverlay {
         return foodBlinkEndTick > tick && ((foodBlinkEndTick - tick) / 3) % 2 == 1;
     }
 
-    public static void renderPreview(GuiGraphics graphics, int x, int y, List<ConsumableFoodInstance> slots) {
+    public static void renderPreview(GuiGraphicsExtractor graphics, int x, int y, List<ConsumableFoodInstance> slots) {
         TextureAtlas atlas = TextureAtlasResourceLoader.getInstance().getMiniAtlas();
 
         if (atlas != null && !slots.isEmpty()) {
@@ -154,7 +154,7 @@ public final class FoodBarOverlay {
         return computeShares(slots).values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    private static void renderSlots(GuiGraphics graphics, TextureAtlas atlas, int x, int y, List<ConsumableFoodInstance> slots, boolean blink, boolean hunger, boolean nourished, Preview preview) {
+    private static void renderSlots(GuiGraphicsExtractor graphics, TextureAtlas atlas, int x, int y, List<ConsumableFoodInstance> slots, boolean blink, boolean hunger, boolean nourished, Preview preview) {
         int tick = Minecraft.getInstance().gui.getGuiTicks();
         int globalIndex = 0;
         int cursor = x;
@@ -166,7 +166,7 @@ public final class FoodBarOverlay {
         }
     }
 
-    private static void renderFood(GuiGraphics graphics, TextureAtlas atlas, int x, int y, ConsumableFoodInstance instance, int size, int tick, boolean blink, boolean hunger, boolean nourished, Preview preview, int globalIndexStart) {
+    private static void renderFood(GuiGraphicsExtractor graphics, TextureAtlas atlas, int x, int y, ConsumableFoodInstance instance, int size, int tick, boolean blink, boolean hunger, boolean nourished, Preview preview, int globalIndexStart) {
         Texture[] textures = atlas.getTextures(instance.item());
 
         if (textures != null) {

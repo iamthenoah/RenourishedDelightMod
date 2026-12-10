@@ -1,5 +1,6 @@
 package com.than00ber.renourisheddelight.data.level;
 
+import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import com.than00ber.renourisheddelight.config.CommonConfiguration;
 import com.than00ber.renourisheddelight.config.data.FoodConfig;
 import com.than00ber.renourisheddelight.config.data.FoodConfigHolder;
@@ -14,7 +15,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public final class FoodConfigSavedData extends SavedData implements FoodConfigHolder {
 
     private static final SavedDataType<FoodConfigSavedData> TYPE = new SavedDataType<>(
-            "renourisheddelight_food_config",
+            RenourishedDelightMod.key("food_config"),
             () -> new FoodConfigSavedData(new FoodConfig(CommonConfiguration.getInstance().getFoodConfig())),
             CompoundTag.CODEC.xmap(tag -> new FoodConfigSavedData(FoodConfig.load(tag)), data -> data.config.save(new CompoundTag())),
             DataFixTypes.LEVEL);

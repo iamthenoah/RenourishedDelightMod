@@ -4,7 +4,7 @@ import com.than00ber.renourisheddelight.client.overlay.CompactHealthBar;
 import com.than00ber.renourisheddelight.client.overlay.FoodBarOverlay;
 import com.than00ber.renourisheddelight.client.overlay.HealthBarCompat;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -31,8 +31,8 @@ public abstract class GuiMixin {
     @Unique private int renourisheddelight$clipY;
     @Unique private int renourisheddelight$clipDrawY;
 
-    @Inject(method = "renderHearts", at = @At("HEAD"), cancellable = true)
-    private void renourisheddelight$renderHeartsStart(GuiGraphics guiGraphics, Player player, int left, int top, int rowHeight, int regenIndex, float maxHealth, int health, int displayHealth, int absorptionAmount, boolean highlight, CallbackInfo callback) {
+    @Inject(method = "extractHearts", at = @At("HEAD"), cancellable = true)
+    private void renourisheddelight$renderHeartsStart(GuiGraphicsExtractor guiGraphics, Player player, int left, int top, int rowHeight, int regenIndex, float maxHealth, int health, int displayHealth, int absorptionAmount, boolean highlight, CallbackInfo callback) {
         renourisheddelight$clipActive = false;
         renourisheddelight$clipBlinking = highlight;
 
@@ -53,8 +53,8 @@ public abstract class GuiMixin {
         }
     }
 
-    @Inject(method = "renderHearts", at = @At("RETURN"))
-    private void renourisheddelight$renderHeartsEnd(GuiGraphics guiGraphics, Player player, int left, int top, int rowHeight, int regenIndex, float maxHealth, int health, int displayHealth, int absorptionAmount, boolean highlight, CallbackInfo callback) {
+    @Inject(method = "extractHearts", at = @At("RETURN"))
+    private void renourisheddelight$renderHeartsEnd(GuiGraphicsExtractor guiGraphics, Player player, int left, int top, int rowHeight, int regenIndex, float maxHealth, int health, int displayHealth, int absorptionAmount, boolean highlight, CallbackInfo callback) {
         if (renourisheddelight$clipActive) {
             int edge = renourisheddelight$clipX + HEART_SIZE / 2;
             int color = renourisheddelight$clipBlinking ? 0xFFFFFFFF : 0xFF000000;
@@ -62,23 +62,23 @@ public abstract class GuiMixin {
         }
     }
 
-    @Inject(method = "renderHeart", at = @At("HEAD"))
-    private void renourisheddelight$renderHeartStart(GuiGraphics guiGraphics, @Coerce Object heartType, int x, int y, boolean hardcore, boolean blinking, boolean half, CallbackInfo callback) {
+    @Inject(method = "extractHeart", at = @At("HEAD"))
+    private void renourisheddelight$renderHeartStart(GuiGraphicsExtractor guiGraphics, @Coerce Object heartType, int x, int y, boolean hardcore, boolean blinking, boolean half, CallbackInfo callback) {
         if (renourisheddelight$matchesClipTarget(x, y)) {
             renourisheddelight$clipDrawY = y;
             guiGraphics.enableScissor(x, y, x + (HEART_SIZE + 1) / 2, y + HEART_SIZE);
         }
     }
 
-    @Inject(method = "renderHeart", at = @At("RETURN"))
-    private void renourisheddelight$renderHeartEnd(GuiGraphics guiGraphics, @Coerce Object heartType, int x, int y, boolean hardcore, boolean blinking, boolean half, CallbackInfo callback) {
+    @Inject(method = "extractHeart", at = @At("RETURN"))
+    private void renourisheddelight$renderHeartEnd(GuiGraphicsExtractor guiGraphics, @Coerce Object heartType, int x, int y, boolean hardcore, boolean blinking, boolean half, CallbackInfo callback) {
         if (renourisheddelight$matchesClipTarget(x, y)) {
             guiGraphics.disableScissor();
         }
     }
 
-    @Inject(method = "renderFood", at = @At("HEAD"), cancellable = true)
-    private void renourisheddelight$renderFood(GuiGraphics guiGraphics, Player player, int y, int x, CallbackInfo callback) {
+    @Inject(method = "extractFood", at = @At("HEAD"), cancellable = true)
+    private void renourisheddelight$renderFood(GuiGraphicsExtractor guiGraphics, Player player, int y, int x, CallbackInfo callback) {
         FoodBarOverlay.render(guiGraphics, x, y);
         callback.cancel();
     }

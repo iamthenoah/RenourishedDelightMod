@@ -25,7 +25,7 @@ public final class NutritionDecayCommand {
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(context -> reset(context.getSource(), EntityArgument.getPlayers(context, "targets"), null))
                                 .then(Commands.argument("item", ItemArgument.item(registry))
-                                        .executes(context -> reset(context.getSource(), EntityArgument.getPlayers(context, "targets"), ItemArgument.getItem(context, "item").getItem())))));
+                                        .executes(context -> reset(context.getSource(), EntityArgument.getPlayers(context, "targets"), ItemArgument.getItem(context, "item").item().value())))));
     }
 
     private static int reset(CommandSourceStack source, Collection<ServerPlayer> targets, @Nullable Item item) {

@@ -4,7 +4,7 @@ import com.than00ber.renourisheddelight.config.data.FoodItemEntry;
 import com.than00ber.renourisheddelight.food.AttributeBonus;
 import com.than00ber.renourisheddelight.food.ConsumableFoodInstance;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -79,7 +79,7 @@ public final class FoodItemConfigScreen extends AbstractFoodConfigScreen {
         int resetX = centerX + 125;
         List<Item> filtered = items.stream()
                 .filter(item -> modFilterField.matches(idOf(item)))
-                .filter(item -> matchesSearch(idOf(item) + " " + item.getName().getString()))
+                .filter(item -> matchesSearch(idOf(item) + " " + item.getDefaultInstance().getHoverName().getString()))
                 .toList();
         noResults = filtered.isEmpty();
         int visibleRows = layoutList(HEADER_LABEL_Y, 17, filtered.size(), centerX + 150);
@@ -90,7 +90,7 @@ public final class FoodItemConfigScreen extends AbstractFoodConfigScreen {
             boolean customized = config.isCustomized(presets, item);
             icons.add(new IconEntry(new ItemStack(item), iconX, y + 2));
 
-            MutableComponent label = item.getName().copy();
+            MutableComponent label = item.getDefaultInstance().getHoverName().copy();
             if (customized) label = label.withStyle(ChatFormatting.YELLOW);
 
             Button nameButton = Button.builder(label, button -> openBonuses(item))
@@ -169,7 +169,7 @@ public final class FoodItemConfigScreen extends AbstractFoodConfigScreen {
     }
 
     private List<SuggestOption> buildItemOptions() {
-        return buildOptions(BuiltInRegistries.ITEM.stream().filter(item -> item != Items.AIR), FoodItemConfigScreen::idOf, item -> item.getName().getString());
+        return buildOptions(BuiltInRegistries.ITEM.stream().filter(item -> item != Items.AIR), FoodItemConfigScreen::idOf, item -> item.getDefaultInstance().getHoverName().getString());
     }
 
     private void addItem() {
@@ -216,9 +216,9 @@ public final class FoodItemConfigScreen extends AbstractFoodConfigScreen {
     }
 
     @Override
-    protected void renderScrollableContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderScrollableContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         for (IconEntry icon : icons) {
-            graphics.renderItem(icon.stack(), icon.x(), icon.y());
+            graphics.item(icon.stack(), icon.x(), icon.y());
         }
         if (noResults) {
             drawCenteredMessage(graphics, "config.renourisheddelight.food_items.no_results");

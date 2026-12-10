@@ -66,7 +66,7 @@ public abstract class PlayerMixin extends LivingEntity implements DietHolder {
         super.startSleeping(pos);
 
         if ((Object) this instanceof ServerPlayer player) {
-            renourisheddelight$sleepStartDayTime = player.level().getDayTime();
+            renourisheddelight$sleepStartDayTime = player.level().getDefaultClockTime();
             renourisheddelight$sleepStartGameTime = player.level().getGameTime();
         }
     }
@@ -133,7 +133,7 @@ public abstract class PlayerMixin extends LivingEntity implements DietHolder {
         if ((Object) this instanceof ServerPlayer player && renourisheddelight$sleepStartDayTime != -1L) {
             long gameTime = player.level().getGameTime();
             long slept = gameTime - renourisheddelight$sleepStartGameTime;
-            long skipped = (player.level().getDayTime() - renourisheddelight$sleepStartDayTime) - slept;
+            long skipped = (player.level().getDefaultClockTime() - renourisheddelight$sleepStartDayTime) - slept;
             renourisheddelight$sleepStartDayTime = -1L;
             renourisheddelight$sleepStartGameTime = -1L;
 

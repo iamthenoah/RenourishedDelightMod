@@ -111,7 +111,7 @@ public class Diet {
     
     public @Nullable Component reason(EatingOutcome outcome, Item item, DietRestrictions restrictions) {
         if (outcome == EatingOutcome.ALREADY_ACTIVE) {
-            return Component.translatable("message.already_active", item.getName()).withStyle(ChatFormatting.RED);
+            return Component.translatable("message.already_active", item.getDefaultInstance().getHoverName()).withStyle(ChatFormatting.RED);
         } else if (outcome != EatingOutcome.TOO_FULL) {
             ConsumableFoodInstance blocking = outcome == EatingOutcome.RESTRICTED ? outcome.consume(this, item, restrictions) : null;
 
@@ -120,7 +120,7 @@ public class Diet {
                 Identifier restriction = restrictions.get(blocking.item()).stream().filter(eating::contains).findFirst().orElse(null);
 
                 if (restriction != null) {
-                    return Component.translatable("message.diet_restricted", DietRestrictions.name(restriction), blocking.item().getName()).withStyle(ChatFormatting.RED);
+                    return Component.translatable("message.diet_restricted", DietRestrictions.name(restriction), blocking.item().getDefaultInstance().getHoverName()).withStyle(ChatFormatting.RED);
                 }
             }
             return null;
@@ -180,7 +180,7 @@ public class Diet {
                     Component reason = holder.getDiet().reason(outcome, item, restrictions);
 
                     if (reason != null) {
-                        player.displayClientMessage(reason, true);
+                        player.sendOverlayMessage(reason);
                     }
                 }
                 return true;
@@ -331,7 +331,7 @@ public class Diet {
                     if (starving < entry.after) return;
 
                     if (starving == entry.after) {
-                        player.displayClientMessage(Component.translatable("message.starving").withStyle(ChatFormatting.RED), true);
+                        player.sendOverlayMessage(Component.translatable("message.starving").withStyle(ChatFormatting.RED));
                     }
                     Holder<MobEffect> effect = StarvationEntry.resolveEffect(entry.effect);
 
