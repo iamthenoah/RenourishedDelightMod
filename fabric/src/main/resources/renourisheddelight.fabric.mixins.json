@@ -10,6 +10,6 @@
     "client.GuiMixin"
   ],
   "mixins": [
-    "ServerPacksSourceMixin"
+    "PackRepositoryMixin"
   ]
 }
