@@ -36,7 +36,6 @@
     "minecraft": "~${minecraftVersion}"
   },
   "suggests": {
-    "modmenu": "*",
-    "patchouli": "*"
+    "modmenu": "*"
   }
 }
