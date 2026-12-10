@@ -18,8 +18,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +34,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-public class TextureAtlasResourceLoader implements ResourceManagerReloadListener {
+public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<Set<Item>> {
 
     private static final TextureAtlasResourceLoader INSTANCE = new TextureAtlasResourceLoader();
     private static final int MINI_SIZE = 9;
@@ -45,7 +46,6 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
 
     private @Nullable TextureAtlas miniAtlas;
     private @Nullable TextureAtlas largeAtlas;
-    private boolean dirty = true;
 
     public @Nullable TextureAtlas getMiniAtlas() {
         return miniAtlas;
@@ -55,34 +55,22 @@ public class TextureAtlasResourceLoader implements ResourceManagerReloadListener
         return largeAtlas;
     }
 
+    // runs off-thread: only collects which items need an icon (AI)
     @Override
-    public void onResourceManagerReload(@NotNull ResourceManager manager) {
-        dirty = true;
+    protected @NotNull Set<Item> prepare(@NotNull ResourceManager manager, @NotNull ProfilerFiller profiler) {
+        Set<Item> items = new LinkedHashSet<>();
+        BuiltInRegistries.ITEM.stream().filter(x -> x.components().has(DataComponents.FOOD)).forEach(items::add);
+        BuiltInRegistries.BLOCK.forEach(x -> items.add(x.asItem()));
+        items.remove(Items.AIR);
+        return items;
     }
 
-    public void onClientTick() {
-        // do not remove, this is ugly but its the only fix I found that prevents 
-        // the hunger bar from being invisible when loading into the game.
-        // you would think that resource (re)load event would be called when the
-        // game loads but thats not the case.
-        // We cannot use events like `TextureAtlasStitchedEvent` to stitch the
-        // textures together because we use the `ItemRenderer` which is only
-        // available after such events fire.
-        if (dirty && Minecraft.getInstance().getOverlay() == null) {
-            dirty = false;
-            build();
-        }
-    }
-
-    private void build() {
+    // runs on the render thread, as rendering items needs the GL context
+    @Override
+    protected void apply(@NotNull Set<Item> items, @NotNull ResourceManager manager, @NotNull ProfilerFiller profiler) {
         long startNanos = System.nanoTime();
 
         try {
-            Set<Item> items = new LinkedHashSet<>();
-            BuiltInRegistries.ITEM.stream().filter(x -> x.components().has(DataComponents.FOOD)).forEach(items::add);
-            BuiltInRegistries.BLOCK.forEach(x -> items.add(x.asItem()));
-            items.remove(Items.AIR);
-
             TextureAtlas.Builder miniBuilder = new TextureAtlas.Builder("mini", MINI_SIZE, items.size());
             TextureAtlas.Builder largeBuilder = new TextureAtlas.Builder("large", LARGE_SIZE, items.size());
             int[] palette = getColorPalette(getGoldenPaletteItem());
