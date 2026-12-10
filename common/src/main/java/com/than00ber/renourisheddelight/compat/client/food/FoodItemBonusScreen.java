@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 
 public final class FoodItemBonusScreen extends AbstractFoodConfigScreen {
 
-    private static final int ORANGE_TEXT_COLOR = 0xFFAA00;
+    private static final int ORANGE_TEXT_COLOR = 0xFFFFAA00;
     private static final ItemStack BARRIER_ICON = new ItemStack(Items.BARRIER);
     private static final List<SuggestOption> OPERATIONS = Stream.of(AttributeModifier.Operation.values())
             .map(AttributeModifier.Operation::getSerializedName)
@@ -221,33 +221,33 @@ public final class FoodItemBonusScreen extends AbstractFoodConfigScreen {
         return mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16;
     }
 
-    private void showFieldTooltip(EditBox box, @Nullable Component text, int mouseX, int mouseY) {
+    private void showFieldTooltip(GuiGraphics graphics, EditBox box, @Nullable Component text, int mouseX, int mouseY) {
         if (text != null && isHovering(box, mouseX, mouseY)) {
-            setTooltipForNextRenderPass(text);
+            graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
         }
     }
 
-    private void renderTooltips(int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
         for (BonusRow row : rows) {
             if (!isValidRow(row) && isHoveringBarrier(row.attribute(), mouseX, mouseY)) {
-                setTooltipForNextRenderPass(Component.translatable("config.renourisheddelight.food_items.bonus_invalid"));
+                graphics.setTooltipForNextFrame(font, Component.translatable("config.renourisheddelight.food_items.bonus_invalid"), mouseX, mouseY);
             }
-            showFieldTooltip(row.attribute(), attributeTooltip(row.attribute().getValue()), mouseX, mouseY);
-            showFieldTooltip(row.operation(), operationTooltip(row.operation().getValue()), mouseX, mouseY);
-            showFieldTooltip(row.amount(), amountTooltip(row.amount().getValue(), row.operation().getValue()), mouseX, mouseY);
-            showFieldTooltip(row.duration(), durationTooltip(row.duration().getValue()), mouseX, mouseY);
+            showFieldTooltip(graphics, row.attribute(), attributeTooltip(row.attribute().getValue()), mouseX, mouseY);
+            showFieldTooltip(graphics, row.operation(), operationTooltip(row.operation().getValue()), mouseX, mouseY);
+            showFieldTooltip(graphics, row.amount(), amountTooltip(row.amount().getValue(), row.operation().getValue()), mouseX, mouseY);
+            showFieldTooltip(graphics, row.duration(), durationTooltip(row.duration().getValue()), mouseX, mouseY);
         }
-        showFieldTooltip(newAttributeField, newAttributeField.getValue().isEmpty() ? null : attributeTooltip(newAttributeField.getValue()), mouseX, mouseY);
-        showFieldTooltip(newOperationField, newOperationField.getValue().isEmpty() ? null : operationTooltip(newOperationField.getValue()), mouseX, mouseY);
-        showFieldTooltip(newAmountField, newAmountField.getValue().isEmpty() ? null : amountTooltip(newAmountField.getValue(), newOperationField.getValue()), mouseX, mouseY);
-        showFieldTooltip(newDurationField, newDurationField.getValue().isEmpty() ? null : durationTooltip(newDurationField.getValue()), mouseX, mouseY);
+        showFieldTooltip(graphics, newAttributeField, newAttributeField.getValue().isEmpty() ? null : attributeTooltip(newAttributeField.getValue()), mouseX, mouseY);
+        showFieldTooltip(graphics, newOperationField, newOperationField.getValue().isEmpty() ? null : operationTooltip(newOperationField.getValue()), mouseX, mouseY);
+        showFieldTooltip(graphics, newAmountField, newAmountField.getValue().isEmpty() ? null : amountTooltip(newAmountField.getValue(), newOperationField.getValue()), mouseX, mouseY);
+        showFieldTooltip(graphics, newDurationField, newDurationField.getValue().isEmpty() ? null : durationTooltip(newDurationField.getValue()), mouseX, mouseY);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         applyValidationColors();
         super.render(graphics, mouseX, mouseY, partialTick);
-        renderTooltips(mouseX, mouseY);
+        renderTooltips(graphics, mouseX, mouseY);
     }
 
     // edits the parent screen's working copy, which the parent saves when it closes
@@ -276,7 +276,7 @@ public final class FoodItemBonusScreen extends AbstractFoodConfigScreen {
                 .withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal(StringUtil.formatTickDuration(maxDuration, 20)).withStyle(ChatFormatting.WHITE));
-        graphics.drawString(font, durationText, centerX + 244 - font.width(durationText), subtitleTextY, 0xFFFFFF);
+        graphics.drawString(font, durationText, centerX + 244 - font.width(durationText), subtitleTextY, 0xFFFFFFFF);
 
         drawHeaderLabel(graphics, "config.renourisheddelight.food_items.attribute", centerX - 240);
         drawHeaderLabel(graphics, "config.renourisheddelight.food_items.modifier", centerX - 54);

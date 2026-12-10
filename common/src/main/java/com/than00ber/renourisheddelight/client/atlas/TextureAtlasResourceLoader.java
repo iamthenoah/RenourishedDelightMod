@@ -13,6 +13,7 @@ import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import com.than00ber.renourisheddelight.config.ClientConfiguration;
 import com.than00ber.renourisheddelight.mixin.client.MinecraftAccessor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -29,7 +30,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
@@ -43,6 +43,8 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
     private static final TextureAtlasResourceLoader INSTANCE = new TextureAtlasResourceLoader();
     private static final int MINI_SIZE = 9;
     private static final int LARGE_SIZE = 18;
+
+    private @Nullable CachedOrthoProjectionMatrixBuffer projection;
 
     public static TextureAtlasResourceLoader getInstance() {
         return INSTANCE;
@@ -128,14 +130,15 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         ((MinecraftAccessor) minecraft).renourisheddelight$setMainRenderTarget(target);
 
         RenderSystem.backupProjectionMatrix();
-        RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, 16, 16, 0, -1000, 1000), ProjectionType.ORTHOGRAPHIC);
+        if (projection == null) projection = new CachedOrthoProjectionMatrixBuffer("renourisheddelight_atlas", -1000, 1000, true);
+        RenderSystem.setProjectionMatrix(projection.getBuffer(16, 16), ProjectionType.ORTHOGRAPHIC);
 
         PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
         poseStack.translate(8F, 8F, 150F); // 150 matches GuiGraphics.renderItem z depth
         poseStack.scale(1F, -1F, 1F); // flip Y to match screen coords
         poseStack.scale(16F, 16F, 16F); // scale to fill the 16x16 space
-        Lighting.setupForFlatItems();
+        minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
 
         try {
             MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
@@ -151,7 +154,7 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
             return null;
         } finally {
             poseStack.popPose();
-            Lighting.setupFor3DItems();
+            minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
             RenderSystem.restoreProjectionMatrix();
             ((MinecraftAccessor) minecraft).renourisheddelight$setMainRenderTarget(main);
             target.destroyBuffers();

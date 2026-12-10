@@ -30,13 +30,12 @@ public abstract class AbstractFoodConfigScreen extends Screen {
     protected static final int TOOLBAR_Y = 30;
     protected static final int HEADER_LABEL_Y = 76;
     protected static final int LIST_TOP = 92;
-    protected static final int NORMAL_TEXT_COLOR = 0xE0E0E0;
-    protected static final int INVALID_TEXT_COLOR = 0xFF5555;
+    protected static final int NORMAL_TEXT_COLOR = 0xFFE0E0E0;
+    protected static final int INVALID_TEXT_COLOR = 0xFFFF5555;
     protected static final int SCROLLBAR_WIDTH = 6;
     protected static final int SUGGESTION_ROW_HEIGHT = 14;
     protected static final int MAX_SUGGESTIONS = 40;
     protected static final int VISIBLE_SUGGESTIONS = 10;
-    protected static final float SUGGESTION_Z = 400.0F;
     protected static final int TITLE_Y = 11;
     protected static final String ALL_MODS = "*";
 
@@ -183,11 +182,11 @@ public abstract class AbstractFoodConfigScreen extends Screen {
     }
 
     protected void drawHeaderLabel(GuiGraphics graphics, String key, int x) {
-        graphics.drawString(font, Component.translatable(key), x, HEADER_LABEL_Y, 0xFFFFFF);
+        graphics.drawString(font, Component.translatable(key), x, HEADER_LABEL_Y, 0xFFFFFFFF);
     }
 
     protected void drawCenteredMessage(GuiGraphics graphics, String key) {
-        graphics.drawCenteredString(font, Component.translatable(key), width / 2, height / 2, 0xAAAAAA);
+        graphics.drawCenteredString(font, Component.translatable(key), width / 2, height / 2, 0xFFAAAAAA);
     }
 
     protected int parseInt(String value, int fallback) {
@@ -302,14 +301,14 @@ public abstract class AbstractFoodConfigScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         renderPanelChrome(graphics);
-        graphics.drawCenteredString(font, title, width / 2, TITLE_Y, 0xFFFFFF);
+        graphics.drawCenteredString(font, title, width / 2, TITLE_Y, 0xFFFFFFFF);
 
         MutableComponent scope = !editable
                 ? Component.translatable("config.renourisheddelight.food_items.read_only").withStyle(ChatFormatting.RED)
                 : inWorld
                 ? Component.translatable("config.renourisheddelight.food_items.scope_world").withStyle(ChatFormatting.YELLOW)
                 : Component.translatable("config.renourisheddelight.food_items.scope_global").withStyle(ChatFormatting.YELLOW);
-        graphics.drawCenteredString(font, scope, width / 2, 62, 0xFFFFFF);
+        graphics.drawCenteredString(font, scope, width / 2, 62, 0xFFFFFFFF);
 
         renderHeaderActions(graphics, mouseX, mouseY, partialTick);
         renderScrollableContent(graphics, mouseX, mouseY, partialTick);
@@ -529,8 +528,7 @@ public abstract class AbstractFoodConfigScreen extends Screen {
             int barWidth = 2;
             int textX = scrollable ? x + barWidth + 4 : x + 2;
 
-            graphics.pose().pushPose();
-            graphics.pose().translate(0.0F, 0.0F, SUGGESTION_Z);
+            graphics.nextStratum();
             graphics.fill(x, y, x + listWidth, y + totalHeight, 0xE0000000);
             
             for (int i = 0; i < visible; i++) {
@@ -539,14 +537,14 @@ public abstract class AbstractFoodConfigScreen extends Screen {
                 boolean hovered = mouseX >= x && mouseX <= x + listWidth && mouseY >= rowY && mouseY <= rowY + SUGGESTION_ROW_HEIGHT;
 
                 if (hovered) {
-                    graphics.drawString(font, option.plainText(), textX, rowY + 3, 0xFFFF00, false);
+                    graphics.drawString(font, option.plainText(), textX, rowY + 3, 0xFFFFFF00, false);
                 } else if (option.hasDistinctName()) {
                     Component styled = Component.literal(option.name())
                             .withStyle(ChatFormatting.WHITE)
                             .append(Component.literal(" (" + option.value() + ")").withStyle(ChatFormatting.GRAY));
-                    graphics.drawString(font, styled, textX, rowY + 3, 0xFFFFFF, false);
+                    graphics.drawString(font, styled, textX, rowY + 3, 0xFFFFFFFF, false);
                 } else {
-                    graphics.drawString(font, option.name(), textX, rowY + 3, 0xFFFFFF, false);
+                    graphics.drawString(font, option.name(), textX, rowY + 3, 0xFFFFFFFF, false);
                 }
             }
 
@@ -559,7 +557,6 @@ public abstract class AbstractFoodConfigScreen extends Screen {
                 graphics.fill(x, y, x + barWidth, y + totalHeight, 0x40FFFFFF);
                 graphics.fill(x, thumbY, x + barWidth, thumbY + thumbHeight, 0xFFFFFFFF);
             }
-            graphics.pose().popPose();
         }
     }
 }

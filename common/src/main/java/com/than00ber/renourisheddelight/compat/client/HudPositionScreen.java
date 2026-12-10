@@ -128,8 +128,8 @@ public final class HudPositionScreen extends Screen {
         FoodBarOverlay.renderPreview(graphics, x, y, previewSlots);
 
         int centerY = height / 2;
-        graphics.drawCenteredString(font, title, width / 2, centerY - 10, 0xFFFFFF);
-        graphics.drawCenteredString(font, Component.translatable("config.renourisheddelight.client.hud_position.hint").withStyle(ChatFormatting.GRAY), width / 2, centerY + 10, 0xAAAAAA);
+        graphics.drawCenteredString(font, title, width / 2, centerY - 10, 0xFFFFFFFF);
+        graphics.drawCenteredString(font, Component.translatable("config.renourisheddelight.client.hud_position.hint").withStyle(ChatFormatting.GRAY), width / 2, centerY + 10, 0xFFAAAAAA);
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }

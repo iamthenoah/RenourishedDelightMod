@@ -9,7 +9,9 @@ import com.than00ber.renourisheddelight.network.NoSprintPayload;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.MinecraftServer;
@@ -151,21 +153,18 @@ public abstract class PlayerMixin extends LivingEntity implements DietHolder {
         }
     }
 
-    @Inject(method = "addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("TAIL"))
-    private void renourisheddelight$addAdditionalSaveData(CompoundTag compoundTag, CallbackInfo callback) {
-        compoundTag.put("Diet", Diet.save(getDiet()));
+    @Inject(method = "addAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueOutput;)V", at = @At("TAIL"))
+    private void renourisheddelight$addAdditionalSaveData(ValueOutput output, CallbackInfo callback) {
+        output.store("Diet", CompoundTag.CODEC, Diet.save(getDiet()));
         
         if (!Double.isNaN(renourisheddelight$appliedBaseHealth)) {
-            compoundTag.putDouble("AppliedBaseHealth", renourisheddelight$appliedBaseHealth);
+            output.putDouble("AppliedBaseHealth", renourisheddelight$appliedBaseHealth);
         }
     }
 
-    @Inject(method = "readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("TAIL"))
-    private void renourisheddelight$readAdditionalSaveData(CompoundTag compoundTag, CallbackInfo callback) {
-        entityData.set(DIET_ACCESSOR, Diet.load(compoundTag.getCompoundOrEmpty("Diet")), true);
-
-        if (compoundTag.contains("AppliedBaseHealth")) {
-            renourisheddelight$appliedBaseHealth = compoundTag.getDoubleOr("AppliedBaseHealth", 0);
-        }
+    @Inject(method = "readAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueInput;)V", at = @At("TAIL"))
+    private void renourisheddelight$readAdditionalSaveData(ValueInput input, CallbackInfo callback) {
+        entityData.set(DIET_ACCESSOR, Diet.load(input.read("Diet", CompoundTag.CODEC).orElseGet(CompoundTag::new)), true);
+        renourisheddelight$appliedBaseHealth = input.getDoubleOr("AppliedBaseHealth", renourisheddelight$appliedBaseHealth);
     }
 }

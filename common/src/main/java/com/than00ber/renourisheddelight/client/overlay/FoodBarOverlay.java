@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
+import org.joml.Matrix3x2f;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -71,9 +71,9 @@ public final class FoodBarOverlay {
 
     public static void render(GuiGraphics graphics, int right, int top) {
         int left = right - BAR_WIDTH;
-        Matrix4f pose = graphics.pose().last().pose();
-        anchorShiftX = left + Math.round(pose.m30()) - defaultAnchorX(graphics.guiWidth());
-        anchorShiftY = top + Math.round(pose.m31()) - defaultAnchorY(graphics.guiHeight());
+        Matrix3x2f pose = graphics.pose();
+        anchorShiftX = left + Math.round(pose.m20()) - defaultAnchorX(graphics.guiWidth());
+        anchorShiftY = top + Math.round(pose.m21()) - defaultAnchorY(graphics.guiHeight());
 
         TextureAtlas atlas = TextureAtlasResourceLoader.getInstance().getMiniAtlas();
         Player player = Minecraft.getInstance().player;

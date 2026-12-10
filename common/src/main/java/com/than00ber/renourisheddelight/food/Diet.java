@@ -295,7 +295,7 @@ public class Diet {
     }
 
     private boolean regenerate(ServerPlayer player) {
-        GameRules rules = player.serverLevel().getGameRules();
+        GameRules rules = player.level().getGameRules();
 
         if (!slots.isEmpty() && player.isHurt() && rules.getBoolean(GameRules.RULE_NATURAL_REGENERATION)) {
             if (ticksSinceDamage >= ServerConfiguration.getInstance().regenDelayAfterDamage) {

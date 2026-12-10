@@ -154,16 +154,16 @@ public final class StarvationScreen extends AbstractFoodConfigScreen {
         }
     }
 
-    private void renderTooltips(int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
         for (StageRow row : rows) {
             if (isHovering(row.after(), mouseX, mouseY)) {
                 Component text = afterTooltip(row.after().getValue());
-                if (text != null) setTooltipForNextRenderPass(text);
+                if (text != null) graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
             }
         }
         if (!newAfterField.getValue().isEmpty() && isHovering(newAfterField, mouseX, mouseY)) {
             Component text = afterTooltip(newAfterField.getValue());
-            if (text != null) setTooltipForNextRenderPass(text);
+            if (text != null) graphics.setTooltipForNextFrame(font, text, mouseX, mouseY);
         }
     }
 
@@ -179,7 +179,7 @@ public final class StarvationScreen extends AbstractFoodConfigScreen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         applyValidationColors();
         super.render(graphics, mouseX, mouseY, partialTick);
-        renderTooltips(mouseX, mouseY);
+        renderTooltips(graphics, mouseX, mouseY);
     }
 
     @Override
