@@ -11,7 +11,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -22,18 +22,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public record DietRestrictionsSyncPayload(Map<ResourceLocation, List<ResourceLocation>> restrictions) implements CustomPacketPayload {
+public record DietRestrictionsSyncPayload(Map<Identifier, List<Identifier>> restrictions) implements CustomPacketPayload {
 
     private static final Type<DietRestrictionsSyncPayload> TYPE = new Type<>(RenourishedDelightMod.key("diet_restrictions_sync"));
-    private static final StreamCodec<RegistryFriendlyByteBuf, DietRestrictionsSyncPayload> CODEC = ByteBufCodecs.<RegistryFriendlyByteBuf, ResourceLocation, List<ResourceLocation>, Map<ResourceLocation, List<ResourceLocation>>>map(
+    private static final StreamCodec<RegistryFriendlyByteBuf, DietRestrictionsSyncPayload> CODEC = ByteBufCodecs.<RegistryFriendlyByteBuf, Identifier, List<Identifier>, Map<Identifier, List<Identifier>>>map(
             HashMap::new,
-            ResourceLocation.STREAM_CODEC,
-            ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list())
+            Identifier.STREAM_CODEC,
+            Identifier.STREAM_CODEC.apply(ByteBufCodecs.list())
     ).map(DietRestrictionsSyncPayload::new, DietRestrictionsSyncPayload::restrictions);
 
     public static void init() {
         NetworkManager.registerReceiver(NetworkManager.s2c(), TYPE, CODEC, (payload, context) -> context.queue(() -> {
-            Map<Item, Set<ResourceLocation>> restrictions = new HashMap<>();
+            Map<Item, Set<Identifier>> restrictions = new HashMap<>();
 
             payload.restrictions().forEach((id, tags) -> {
                 Item item = BuiltInRegistries.ITEM.getValue(id);
@@ -60,7 +60,7 @@ public record DietRestrictionsSyncPayload(Map<ResourceLocation, List<ResourceLoc
     public static DietRestrictionsSyncPayload of(MinecraftServer server) {
         DietRestrictions restrictions = DietRestrictions.server();
         if (restrictions.isDirty()) restrictions.rebuild(server);
-        Map<ResourceLocation, List<ResourceLocation>> encoded = new HashMap<>();
+        Map<Identifier, List<Identifier>> encoded = new HashMap<>();
         restrictions.all().forEach((item, tags) -> encoded.put(BuiltInRegistries.ITEM.getKey(item), List.copyOf(tags)));
         return new DietRestrictionsSyncPayload(encoded);
     }

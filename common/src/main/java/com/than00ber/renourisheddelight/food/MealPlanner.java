@@ -3,7 +3,7 @@ package com.than00ber.renourisheddelight.food;
 import com.than00ber.renourisheddelight.config.data.FoodConfig;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
@@ -110,7 +110,7 @@ public final class MealPlanner {
 
         private boolean fits(List<Food> picked, Food food) {
             if (restrictions == null) return true;
-            Set<ResourceLocation> tags = restrictions.get(food.item());
+            Set<Identifier> tags = restrictions.get(food.item());
             if (tags.isEmpty()) return true;
             return picked.stream().noneMatch(x -> restrictions.get(x.item()).stream().anyMatch(tags::contains));
         }

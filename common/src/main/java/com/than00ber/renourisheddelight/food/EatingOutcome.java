@@ -2,7 +2,7 @@ package com.than00ber.renourisheddelight.food;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,7 +61,7 @@ public enum EatingOutcome {
     }
 
     private static List<ConsumableFoodInstance> conflicts(Diet diet, Item item, DietRestrictions restrictions) {
-        Set<ResourceLocation> eating = restrictions.get(item);
+        Set<Identifier> eating = restrictions.get(item);
 
         return eating.isEmpty() ? List.of() : diet.getSlots().stream()
                 .filter(x -> restrictions.get(x.item()).stream()

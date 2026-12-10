@@ -18,7 +18,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -33,7 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -116,8 +116,8 @@ public class Diet {
             ConsumableFoodInstance blocking = outcome == EatingOutcome.RESTRICTED ? outcome.consume(this, item, restrictions) : null;
 
             if (blocking != null) {
-                Set<ResourceLocation> eating = restrictions.get(item);
-                ResourceLocation restriction = restrictions.get(blocking.item()).stream().filter(eating::contains).findFirst().orElse(null);
+                Set<Identifier> eating = restrictions.get(item);
+                Identifier restriction = restrictions.get(blocking.item()).stream().filter(eating::contains).findFirst().orElse(null);
 
                 if (restriction != null) {
                     return Component.translatable("message.diet_restricted", DietRestrictions.name(restriction), blocking.item().getName()).withStyle(ChatFormatting.RED);
@@ -297,7 +297,7 @@ public class Diet {
     private boolean regenerate(ServerPlayer player) {
         GameRules rules = player.level().getGameRules();
 
-        if (!slots.isEmpty() && player.isHurt() && rules.getBoolean(GameRules.RULE_NATURAL_REGENERATION)) {
+        if (!slots.isEmpty() && player.isHurt() && rules.get(GameRules.NATURAL_HEALTH_REGENERATION)) {
             if (ticksSinceDamage >= ServerConfiguration.getInstance().regenDelayAfterDamage) {
                 int interval = Math.max(1, ServerConfiguration.getInstance().regenHealthTickInterval);
                 if (++regen < interval) return false;
@@ -457,7 +457,7 @@ public class Diet {
 
     private static @Nullable Item resolveItem(String id) {
         try {
-            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id));
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
             return item != Items.AIR ? item : null;
         } catch (Exception exception) {
             return null;

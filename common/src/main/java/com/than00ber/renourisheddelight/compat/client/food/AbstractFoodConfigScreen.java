@@ -5,6 +5,7 @@ import com.than00ber.renourisheddelight.config.data.FoodConfig;
 import com.than00ber.renourisheddelight.config.data.FoodConfigHolder;
 import com.than00ber.renourisheddelight.config.data.FoodItemEntry;
 import dev.architectury.platform.Platform;
+import net.minecraft.commands.Commands;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -73,7 +74,7 @@ public abstract class AbstractFoodConfigScreen extends Screen {
         this.config = config;
         this.presets = holder.getPresets();
         this.inWorld = minecraft.getConnection() instanceof FoodConfigHolder;
-        this.editable = !inWorld || (minecraft.player != null && minecraft.player.hasPermissions(2));
+        this.editable = !inWorld || (minecraft.player != null && Commands.LEVEL_GAMEMASTERS.check(minecraft.player.permissions()));
     }
 
     private static FoodConfigHolder resolveHolder() {
@@ -402,9 +403,8 @@ public abstract class AbstractFoodConfigScreen extends Screen {
             if (!namespaces.contains(value)) {
                 value = ALL_MODS;
             }
-            button = CycleButton.builder((String namespace) -> namespace.equals(ALL_MODS) ? Component.translatable("config.renourisheddelight.all_mods") : Component.literal(namespace).withStyle(isModInstalled(namespace) ? ChatFormatting.RESET : ChatFormatting.DARK_GRAY))
+            button = CycleButton.builder((String namespace) -> namespace.equals(ALL_MODS) ? Component.translatable("config.renourisheddelight.all_mods") : Component.literal(namespace).withStyle(isModInstalled(namespace) ? ChatFormatting.RESET : ChatFormatting.DARK_GRAY), value)
                     .withValues(namespaces)
-                    .withInitialValue(value)
                     .withTooltip(namespace -> namespace.equals(ALL_MODS) || isModInstalled(namespace) ? null : Tooltip.create(Component.translatable("config.renourisheddelight.mod_not_installed").withStyle(ChatFormatting.RED)))
                     .create(x, y, width, height, title, (widget, namespace) -> {
                         value = namespace;

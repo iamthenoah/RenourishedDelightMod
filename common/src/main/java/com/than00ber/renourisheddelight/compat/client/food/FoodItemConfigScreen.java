@@ -15,7 +15,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -186,7 +186,7 @@ public final class FoodItemConfigScreen extends AbstractFoodConfigScreen {
 
     private static @Nullable Item resolveItem(String id) {
         try {
-            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id));
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
             return item != Items.AIR ? item : null;
         } catch (Exception exception) {
             return null;

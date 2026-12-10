@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
@@ -55,7 +55,7 @@ public record ConsumableFoodInstance(Item item, List<AttributeModifierInstance> 
         Holder<Attribute> attribute = resolveAttribute(bonus.attribute);
 
         if (attribute != null) {
-            ResourceLocation id = RenourishedDelightMod.key(String.valueOf(UUID.randomUUID()));
+            Identifier id = RenourishedDelightMod.key(String.valueOf(UUID.randomUUID()));
             AttributeModifier modifier = new AttributeModifier(id, bonus.amount, parseOperation(bonus.operation));
             int duration = Math.max(1, (int) Math.round(config.effectiveDuration(bonus) * value / (double) Diet.FULL_NUTRITION));
             return new AttributeModifierInstance(attribute, modifier, duration, 0);
@@ -86,7 +86,7 @@ public record ConsumableFoodInstance(Item item, List<AttributeModifierInstance> 
 
     private static @Nullable Attribute tryGetAttribute(String id) {
         try {
-            return BuiltInRegistries.ATTRIBUTE.getValue(ResourceLocation.parse(id));
+            return BuiltInRegistries.ATTRIBUTE.getValue(Identifier.parse(id));
         } catch (Exception exception) {
             return null;
         }
@@ -110,7 +110,7 @@ public record ConsumableFoodInstance(Item item, List<AttributeModifierInstance> 
     }
 
     public static ConsumableFoodInstance load(CompoundTag compoundTag) {
-        Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(compoundTag.getStringOr("Item", "")));
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(compoundTag.getStringOr("Item", "")));
         List<AttributeModifierInstance> attributes = new ArrayList<>();
 
         for (Tag tag : compoundTag.getListOrEmpty("Attributes")) {

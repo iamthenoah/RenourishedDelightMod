@@ -2,7 +2,7 @@ package com.than00ber.renourisheddelight.client.overlay;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffects;
@@ -40,7 +40,7 @@ public final class CompactHealthBar {
         blit(graphics, heart(type, hardcore, false), left, top, offsets, 0, filled);
     }
 
-    private static void blit(GuiGraphics graphics, ResourceLocation sprite, int left, int top, int[] offsets, int from, int to) {
+    private static void blit(GuiGraphics graphics, Identifier sprite, int left, int top, int[] offsets, int from, int to) {
         if (to <= from) return;
 
         for (int i = 0; i < HEARTS; i++) {
@@ -70,15 +70,15 @@ public final class CompactHealthBar {
         return "";
     }
 
-    private static ResourceLocation container(boolean hardcore, boolean blinking) {
+    private static Identifier container(boolean hardcore, boolean blinking) {
         return sprite("container" + (hardcore ? "_hardcore" : "") + (blinking ? "_blinking" : ""));
     }
 
-    private static ResourceLocation heart(String type, boolean hardcore, boolean blinking) {
+    private static Identifier heart(String type, boolean hardcore, boolean blinking) {
         return sprite(type + (hardcore ? "hardcore_" : "") + "full" + (blinking ? "_blinking" : ""));
     }
 
-    private static ResourceLocation sprite(String name) {
-        return ResourceLocation.withDefaultNamespace("hud/heart/" + name);
+    private static Identifier sprite(String name) {
+        return Identifier.withDefaultNamespace("hud/heart/" + name);
     }
 }

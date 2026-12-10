@@ -12,7 +12,7 @@ import com.than00ber.renourisheddelight.network.SuppressHurtFlashPayload;
 import com.than00ber.renourisheddelight.registry.CommandRegistry;
 import com.than00ber.renourisheddelight.registry.EffectRegistry;
 import com.than00ber.renourisheddelight.registry.PotionRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
 public final class RenourishedDelightMod {
@@ -45,7 +45,7 @@ public final class RenourishedDelightMod {
         // do nothing
     }
 
-    public static ResourceLocation key(String name) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, name);
+    public static Identifier key(String name) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, name);
     }
 }

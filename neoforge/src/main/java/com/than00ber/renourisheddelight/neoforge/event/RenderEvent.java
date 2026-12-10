@@ -4,7 +4,7 @@ import com.than00ber.renourisheddelight.client.overlay.HealthBarCompat;
 import com.than00ber.renourisheddelight.food.DietHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public final class RenderEvent {
 
     private static final int ROW_HEIGHT = 10;
-    private static final ResourceLocation FARMERS_DELIGHT_NOURISHMENT = ResourceLocation.fromNamespaceAndPath("farmersdelight", "nourishment");
+    private static final Identifier FARMERS_DELIGHT_NOURISHMENT = Identifier.fromNamespaceAndPath("farmersdelight", "nourishment");
 
     private static int leftHeight;
 

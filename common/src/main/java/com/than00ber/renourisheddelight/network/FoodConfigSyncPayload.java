@@ -7,6 +7,7 @@ import com.than00ber.renourisheddelight.data.level.FoodConfigSavedData;
 import com.than00ber.renourisheddelight.food.AttributeBonus;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.commands.Commands;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -90,7 +91,7 @@ public record FoodConfigSyncPayload(FoodConfig config, List<FoodItemEntry> prese
 
         public static void init() {
             NetworkManager.registerReceiver(NetworkManager.c2s(), Edit.TYPE, Edit.CODEC, (payload, context) -> context.queue(() -> {
-                if (context.getPlayer() instanceof ServerPlayer player && player.hasPermissions(2)) {
+                if (context.getPlayer() instanceof ServerPlayer player && Commands.LEVEL_GAMEMASTERS.check(player.permissions())) {
                     MinecraftServer server = player.level().getServer();
 
                     if (server != null) {

@@ -17,7 +17,7 @@ public final class CommandRegistry {
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registry, Commands.CommandSelection selection) {
         dispatcher.register(Commands.literal(RenourishedDelightMod.MOD_ID)
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(ClearFoodCommand.build())
                 .then(NutritionDecayCommand.build(registry)));
     }

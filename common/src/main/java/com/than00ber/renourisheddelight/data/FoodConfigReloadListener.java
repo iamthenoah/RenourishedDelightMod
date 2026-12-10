@@ -13,7 +13,7 @@ import dev.architectury.registry.ReloadListenerRegistry;
 import dev.architectury.utils.GameInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -31,7 +31,7 @@ import java.util.Map;
 
 public final class FoodConfigReloadListener extends SimpleJsonResourceReloadListener<JsonElement> {
 
-    public static final ResourceLocation PRESETS_KEY =  RenourishedDelightMod.key("foodpresets");
+    public static final Identifier PRESETS_KEY =  RenourishedDelightMod.key("foodpresets");
     public static volatile List<FoodItemEntry> PRESETS = List.of();
 
     public static void init() {
@@ -43,10 +43,10 @@ public final class FoodConfigReloadListener extends SimpleJsonResourceReloadList
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> resources, ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected void apply(Map<Identifier, JsonElement> resources, ResourceManager resourceManager, ProfilerFiller profiler) {
         List<FoodItemEntry> entries = new ArrayList<>();
 
-        for (Map.Entry<ResourceLocation, JsonElement> resource : resources.entrySet()) {
+        for (Map.Entry<Identifier, JsonElement> resource : resources.entrySet()) {
             if (!resource.getValue().isJsonArray()) continue;
 
             for (JsonElement element : resource.getValue().getAsJsonArray()) {
@@ -101,7 +101,7 @@ public final class FoodConfigReloadListener extends SimpleJsonResourceReloadList
 
     private static @Nullable Item resolveItem(String id) {
         try {
-            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id));
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
             return item != Items.AIR ? item : null;
         } catch (Exception exception) {
             return null;

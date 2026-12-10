@@ -15,7 +15,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
@@ -33,8 +33,7 @@ import java.util.List;
 @Mixin(EffectsInInventory.class)
 public abstract class EffectsInInventoryMixin {
 
-    @Shadow @Final private static ResourceLocation EFFECT_BACKGROUND_LARGE_SPRITE;
-    @Shadow @Final private static ResourceLocation EFFECT_BACKGROUND_SMALL_SPRITE;
+    @Shadow @Final private static Identifier EFFECT_BACKGROUND_SPRITE;
     @Shadow @Final private AbstractContainerScreen<?> screen;
 
     @Unique private static final int PANEL_LARGE_WIDTH = 120;
@@ -46,7 +45,7 @@ public abstract class EffectsInInventoryMixin {
     @Unique private static final int TEXT_GAP = 4;
     @Unique private static final int TEXT_MAX_WIDTH = 90;
 
-    @Inject(method = "renderEffects", at = @At("HEAD"))
+    @Inject(method = "render", at = @At("HEAD"))
     private void renourisheddelight$renderEffects(GuiGraphics guiGraphics, int mouseX, int mouseY, CallbackInfo callback) {
         if (!ClientConfiguration.getInstance().showFoodDisplayInInventory) return;
         if (!(Minecraft.getInstance().player instanceof DietHolder holder)) return;
@@ -76,7 +75,7 @@ public abstract class EffectsInInventoryMixin {
         ConsumableFoodInstance hovered = null;
 
         for (ConsumableFoodInstance slot : slots) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, large ? EFFECT_BACKGROUND_LARGE_SPRITE : EFFECT_BACKGROUND_SMALL_SPRITE, x, y, panelWidth, PANEL_HEIGHT);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EFFECT_BACKGROUND_SPRITE, x, y, panelWidth, PANEL_HEIGHT);
 
             if (!large && mouseX >= x && mouseX < x + panelWidth && mouseY >= y && mouseY < y + PANEL_HEIGHT) {
                 hovered = slot;

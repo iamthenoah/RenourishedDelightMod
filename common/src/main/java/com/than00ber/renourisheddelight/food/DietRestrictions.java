@@ -8,7 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.context.ContextMap;
@@ -29,13 +29,13 @@ public final class DietRestrictions {
     private static final String TAG_NAMESPACE = "c";
     private static final String TAG_PREFIX = "foods/";
     private static final Set<String> IGNORED_TAGS = Set.of("foods/edible_when_placed", "foods/food_poisoning", "foods/golden");
-    private static final TagKey<Item> EDIBLE_WHEN_PLACED = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(TAG_NAMESPACE, "foods/edible_when_placed"));
+    private static final TagKey<Item> EDIBLE_WHEN_PLACED = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(TAG_NAMESPACE, "foods/edible_when_placed"));
     private static final int MAX_DEPTH = 8;
 
     private static final DietRestrictions SERVER = new DietRestrictions();
     private static final DietRestrictions CLIENT = new DietRestrictions();
 
-    private volatile Map<Item, Set<ResourceLocation>> restrictions = Map.of();
+    private volatile Map<Item, Set<Identifier>> restrictions = Map.of();
     private volatile boolean dirty = true;
 
     public static DietRestrictions server() {
@@ -50,15 +50,15 @@ public final class DietRestrictions {
         return level.isClientSide() ? CLIENT : SERVER;
     }
 
-    public Set<ResourceLocation> get(Item item) {
+    public Set<Identifier> get(Item item) {
         return restrictions.getOrDefault(item, Set.of());
     }
 
-    public Map<Item, Set<ResourceLocation>> all() {
+    public Map<Item, Set<Identifier>> all() {
         return restrictions;
     }
 
-    public void set(Map<Item, Set<ResourceLocation>> restrictions) {
+    public void set(Map<Item, Set<Identifier>> restrictions) {
         this.restrictions = Map.copyOf(restrictions);
         this.dirty = false;
     }
@@ -71,7 +71,7 @@ public final class DietRestrictions {
         return dirty;
     }
 
-    public static MutableComponent name(ResourceLocation restriction) {
+    public static MutableComponent name(Identifier restriction) {
         String path = restriction.getPath();
         String last = path.substring(path.lastIndexOf('/') + 1);
         String fallback = Arrays.stream(last.split("_"))
@@ -95,7 +95,7 @@ public final class DietRestrictions {
     }
 
     private static boolean isRestrictionTag(TagKey<Item> tag) {
-        ResourceLocation id = tag.location();
+        Identifier id = tag.location();
         return id.getNamespace().equals(TAG_NAMESPACE) && id.getPath().startsWith(TAG_PREFIX) && !IGNORED_TAGS.contains(id.getPath());
     }
 
@@ -150,8 +150,8 @@ public final class DietRestrictions {
             }
         }
 
-        private Map<Item, Set<ResourceLocation>> resolveAll() {
-            Map<Item, Set<ResourceLocation>> restrictions = new HashMap<>();
+        private Map<Item, Set<Identifier>> resolveAll() {
+            Map<Item, Set<Identifier>> restrictions = new HashMap<>();
 
             for (Item item : BuiltInRegistries.ITEM) {
                 if (!isEdible(item)) continue;

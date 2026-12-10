@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -103,15 +103,15 @@ public abstract class ItemStackMixin {
     @Unique
     private static @Nullable MutableComponent renourisheddelight$restrictions(Item item) {
         DietRestrictions lookup = DietRestrictions.client();
-        Set<ResourceLocation> restrictions = lookup.get(item);
+        Set<Identifier> restrictions = lookup.get(item);
         if (restrictions.isEmpty()) return null;
 
         MutableComponent line = Component.literal(" ").withStyle(ChatFormatting.GRAY);
-        List<ResourceLocation> sorted = restrictions.stream().sorted(Comparator.comparing(ResourceLocation::toString)).toList();
+        List<Identifier> sorted = restrictions.stream().sorted(Comparator.comparing(Identifier::toString)).toList();
 
         for (int i = 0; i < sorted.size(); i++) {
             if (i > 0) line.append(Component.literal(", ").withStyle(ChatFormatting.GRAY));
-            ResourceLocation restriction = sorted.get(i);
+            Identifier restriction = sorted.get(i);
             line.append(DietRestrictions.name(restriction).withStyle(ChatFormatting.GRAY));
         }
         return line;

@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public record TextureAtlas(ResourceLocation name, Map<Item, Texture[]> textures) {
+public record TextureAtlas(Identifier name, Map<Item, Texture[]> textures) {
 
     private static final int ICONS_PER_ROW = 5;
 
@@ -30,7 +30,7 @@ public record TextureAtlas(ResourceLocation name, Map<Item, Texture[]> textures)
 
         private static final AtomicInteger COUNTER = new AtomicInteger();
 
-        protected final ResourceLocation name;
+        protected final Identifier name;
         protected final DynamicTexture texture;
         protected final Map<Item, Texture[]> textures = new HashMap<>();
 

@@ -4,11 +4,11 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Objects;
 
-public record Texture(ResourceLocation name, DynamicTexture texture, int u, int v, int dimensions) {
+public record Texture(Identifier name, DynamicTexture texture, int u, int v, int dimensions) {
 
     public void render(GuiGraphics graphics, int x, int y, int color) {
         render(graphics, x, y, dimensions, color);

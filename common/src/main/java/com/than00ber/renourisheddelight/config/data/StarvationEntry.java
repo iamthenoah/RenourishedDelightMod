@@ -3,7 +3,7 @@ package com.than00ber.renourisheddelight.config.data;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,7 +60,7 @@ public final class StarvationEntry {
 
     public static @Nullable Holder<MobEffect> resolveEffect(String id) {
         try {
-            MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(ResourceLocation.parse(id));
+            MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(Identifier.parse(id));
             return effect != null ? BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect) : null;
         } catch (Exception exception) {
             return null;

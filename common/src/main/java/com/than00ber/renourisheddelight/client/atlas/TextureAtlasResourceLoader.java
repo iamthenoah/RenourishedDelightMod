@@ -22,7 +22,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.Mth;
@@ -38,7 +38,7 @@ import java.util.*;
 
 public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<Set<Item>> {
 
-    public static final ResourceLocation ID = RenourishedDelightMod.key("item_atlas");
+    public static final Identifier ID = RenourishedDelightMod.key("item_atlas");
     private static final TextureAtlasResourceLoader INSTANCE = new TextureAtlasResourceLoader();
     private static final int MINI_SIZE = 9;
     private static final int LARGE_SIZE = 18;
@@ -321,7 +321,7 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
 
     private Item getGoldenPaletteItem() {
         try {
-            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(ClientConfiguration.getInstance().goldenPaletteItem));
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(ClientConfiguration.getInstance().goldenPaletteItem));
             return item != Items.AIR ? item : Items.GOLDEN_CARROT;
         } catch (Exception exception) {
             return Items.GOLDEN_CARROT;
