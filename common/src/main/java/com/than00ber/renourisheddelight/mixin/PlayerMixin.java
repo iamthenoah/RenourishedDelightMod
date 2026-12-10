@@ -137,7 +137,7 @@ public abstract class PlayerMixin extends LivingEntity implements DietHolder {
             renourisheddelight$sleepStartDayTime = -1L;
             renourisheddelight$sleepStartGameTime = -1L;
 
-            MinecraftServer server = player.getServer();
+            MinecraftServer server = player.level().getServer();
             if (skipped <= 0 || server == null) return;
             if (!ServerConfiguration.getInstance().doSleepFoodDrain) return;
             if (renourisheddelight$lastSleepDrainTime == gameTime) return;

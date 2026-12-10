@@ -21,7 +21,7 @@
     "book.renourisheddelight.optimal_meal.total": "Total: +%s ❤",
     "tooltip.view_nutrition": "Hold %s to view nutrition",
     "key.renourisheddelight.view_nutrition": "View Nutrition",
-    "key.categories.renourisheddelight": "Renourished Delight",
+    "key.category.renourisheddelight.main": "Renourished Delight",
     "tooltip.eating.consume": "Can be eaten",
     "tooltip.eating.replenish": "Tops up this active food",
     "tooltip.eating.replace": "Replaces your %s",

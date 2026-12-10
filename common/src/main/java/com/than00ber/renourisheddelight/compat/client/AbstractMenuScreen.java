@@ -78,7 +78,7 @@ public abstract class AbstractMenuScreen extends Screen {
         int fieldX = x + FIELD_WIDTH - INTEGER_FIELD_WIDTH;
         Component label = Component.translatable(labelKey);
 
-        StringWidget textLabel = new StringWidget(x, y, FIELD_WIDTH - INTEGER_FIELD_WIDTH - LABEL_GAP, BUTTON_HEIGHT, label, font).alignLeft();
+        StringWidget textLabel = new StringWidget(x, y, FIELD_WIDTH - INTEGER_FIELD_WIDTH - LABEL_GAP, BUTTON_HEIGHT, label, font);
         textLabel.setTooltip(Tooltip.create(Component.translatable(labelKey + ".@Tooltip")));
 
         EditBox field = new EditBox(font, fieldX, y, INTEGER_FIELD_WIDTH, BUTTON_HEIGHT, label);

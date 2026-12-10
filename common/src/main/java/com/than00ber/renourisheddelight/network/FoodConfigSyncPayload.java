@@ -66,7 +66,7 @@ public record FoodConfigSyncPayload(FoodConfig config, List<FoodItemEntry> prese
         }));
 
         PlayerEvent.PLAYER_JOIN.register(player -> {
-            MinecraftServer server = player.getServer();
+            MinecraftServer server = player.level().getServer();
 
             if (server != null) {
                 NetworkManager.sendToPlayer(player, of(FoodConfigSavedData.get(server)));
@@ -91,7 +91,7 @@ public record FoodConfigSyncPayload(FoodConfig config, List<FoodItemEntry> prese
         public static void init() {
             NetworkManager.registerReceiver(NetworkManager.c2s(), Edit.TYPE, Edit.CODEC, (payload, context) -> context.queue(() -> {
                 if (context.getPlayer() instanceof ServerPlayer player && player.hasPermissions(2)) {
-                    MinecraftServer server = player.getServer();
+                    MinecraftServer server = player.level().getServer();
 
                     if (server != null) {
                         FoodConfigSavedData config = FoodConfigSavedData.get(server);

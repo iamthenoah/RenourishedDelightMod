@@ -190,7 +190,7 @@ public class Diet {
     }
 
     public void consume(ServerPlayer player, Item item) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
 
         if (server != null) {
             DietRestrictions restrictions = DietRestrictions.server();
@@ -319,7 +319,7 @@ public class Diet {
     }
 
     private void starve(ServerPlayer player) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
 
         if (slots.isEmpty() && server != null && ServerConfiguration.getInstance().doStarvation) {
             starving++;

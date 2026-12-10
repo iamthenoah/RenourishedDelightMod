@@ -17,6 +17,7 @@ import com.than00ber.renourisheddelight.mixin.client.MinecraftAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
@@ -142,7 +143,9 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
             MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
             ItemStackRenderState state = new ItemStackRenderState();
             minecraft.getItemModelResolver().updateForTopItem(state, stack, ItemDisplayContext.GUI, null, null, 0);
-            state.render(poseStack, bufferSource, 0xF000F0, OverlayTexture.NO_OVERLAY);
+            FeatureRenderDispatcher dispatcher = minecraft.gameRenderer.getFeatureRenderDispatcher();
+            state.submit(poseStack, dispatcher.getSubmitNodeStorage(), 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
+            dispatcher.renderAllFeatures();
             bufferSource.endBatch();
 
             NativeImage image = new NativeImage(dimensions, dimensions, false);

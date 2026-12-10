@@ -52,7 +52,7 @@ public record DietRestrictionsSyncPayload(Map<ResourceLocation, List<ResourceLoc
         LifecycleEvent.SERVER_STOPPED.register(server -> DietRestrictions.server().onUpdateTags());
 
         PlayerEvent.PLAYER_JOIN.register(player -> {
-            MinecraftServer server = player.getServer();
+            MinecraftServer server = player.level().getServer();
             if (server != null) NetworkManager.sendToPlayer(player, of(server));
         });
     }
