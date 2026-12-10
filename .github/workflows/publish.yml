@@ -64,11 +64,11 @@ jobs:
           ref: sources/${{ matrix.game }}
 
       - name: Write Properties
-        uses: christian-draeger/write-properties@1.1.0
+        uses: jacobtomlinson/gha-find-replace@v3
         with:
-          path: gradle.properties
-          property: modVersion
-          value: ${{ env.VERSION }}
+          include: gradle.properties
+          find: modVersion=.*
+          replace: modVersion=${{ env.VERSION }}
 
       - name: Commit Properties
         uses: stefanzweifel/git-auto-commit-action@v7

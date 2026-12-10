@@ -14,6 +14,9 @@
 ### Fixes
 - fixed the game freezing on startup and when reloading resources (F3+T) while building the food icon atlas
 
+### Removed
+- removed Patchouli compatibility and the Diet Guide book
+
 ---
 
 ## 3.2.6 · beta
