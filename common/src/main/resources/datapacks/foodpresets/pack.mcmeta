@@ -1,6 +1,7 @@
 {
   "pack": {
-    "pack_format": 57,
+    "min_format": 88,
+    "max_format": 88,
     "description": "Adds customized food preset configs for other mods"
   }
 }
