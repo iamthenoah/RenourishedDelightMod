@@ -62,13 +62,14 @@ public abstract class PlayerMixin extends LivingEntity implements DietHolder {
     }
 
     @Override
-    public void startSleeping(BlockPos pos) {
-        super.startSleeping(pos);
+    public boolean startSleeping(BlockPos pos) {
+        boolean sleeping = super.startSleeping(pos);
 
-        if ((Object) this instanceof ServerPlayer player) {
+        if (sleeping && (Object) this instanceof ServerPlayer player) {
             renourisheddelight$sleepStartDayTime = player.level().getDefaultClockTime();
             renourisheddelight$sleepStartGameTime = player.level().getGameTime();
         }
+        return sleeping;
     }
 
     @Inject(method = "defineSynchedData", at = @At("TAIL"))

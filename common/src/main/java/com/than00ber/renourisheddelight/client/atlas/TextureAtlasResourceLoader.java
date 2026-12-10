@@ -1,24 +1,26 @@
 package com.than00ber.renourisheddelight.client.atlas;
 
-import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.GpuFence;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import com.than00ber.renourisheddelight.config.ClientConfiguration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
@@ -137,11 +139,8 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         Minecraft minecraft = Minecraft.getInstance();
         ItemStack stack = new ItemStack(item);
 
-        RenderTarget target = new TextureTarget("Renourished Delight icon", dimensions, dimensions, true, GpuFormat.RGBA8_UNORM);
+        RenderTarget target = new TextureTarget("Renourished Delight icon", dimensions, dimensions, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(0F), target.getDepthTexture(), 0.0); // depth is reversed (near = 1)
-        // item draws land in our own target instead of the main one
-        RenderSystem.outputColorTextureOverride = target.getColorTextureView();
-        RenderSystem.outputDepthTextureOverride = target.getDepthTextureView();
 
         RenderSystem.backupProjectionMatrix();
         if (projection == null) projection = new ProjectionMatrixBuffer("renourisheddelight_atlas");
@@ -161,7 +160,12 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
             minecraft.getItemModelResolver().updateForTopItem(state, stack, ItemDisplayContext.GUI, null, null, 0);
             SubmitNodeStorage storage = new SubmitNodeStorage();
             state.submit(poseStack, storage, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
-            minecraft.gameRenderer.featureRenderDispatcher().renderAllFeatures(storage);
+            // item draws land in our own target through a render pass on it
+            try (FeatureRenderDispatcher.PreparedFrame frame = minecraft.gameRenderer.featureRenderDispatcher().prepareFrame(storage);
+                    RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Renourished Delight icon", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+                RenderSystem.bindDefaultUniforms(pass);
+                FeatureRenderDispatcher.renderAllFeatures(pass, frame);
+            }
 
             NativeImage image = new NativeImage(dimensions, dimensions, false);
             downloadTexture(target, image);
@@ -173,8 +177,6 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
             poseStack.popPose();
             minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
             RenderSystem.restoreProjectionMatrix();
-            RenderSystem.outputColorTextureOverride = null;
-            RenderSystem.outputDepthTextureOverride = null;
             target.destroyBuffers();
         }
     }

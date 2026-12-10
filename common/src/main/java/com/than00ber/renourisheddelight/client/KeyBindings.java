@@ -1,11 +1,9 @@
 package com.than00ber.renourisheddelight.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 
 public final class KeyBindings {
 
@@ -15,12 +13,10 @@ public final class KeyBindings {
     public static boolean isDown(KeyMapping mapping) {
         if (!mapping.isUnbound()) {
             InputConstants.Key key = InputConstants.getKey(mapping.saveString());
-            Window window = Minecraft.getInstance().getWindow();
-
             return switch (key.getType()) {
-                case KEYSYM -> InputConstants.isKeyDown(window, key.getValue());
-                case MOUSE -> GLFW.glfwGetMouseButton(window.handle(), key.getValue()) == GLFW.GLFW_PRESS;
-                case SCANCODE -> false;
+                case KEYBOARD -> InputConstants.isKeyDown(key.getValue());
+                // SDL mouse buttons start at 1 and are reported as a bit mask
+                case MOUSE -> (SDLMouse.nSDL_GetMouseState(0L, 0L) & (1 << (key.getValue() - 1))) != 0;
             };
         }
         return false;

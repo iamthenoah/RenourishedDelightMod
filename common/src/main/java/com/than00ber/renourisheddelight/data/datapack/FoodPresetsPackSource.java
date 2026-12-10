@@ -3,11 +3,13 @@ package com.than00ber.renourisheddelight.data.datapack;
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
 import com.than00ber.renourisheddelight.data.FoodConfigReloadListener;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.*;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackSelectionConfig;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
-import org.jetbrains.annotations.NotNull;
 
 import java.net.URI;
 import java.net.URL;
@@ -39,19 +41,7 @@ public final class FoodPresetsPackSource implements RepositorySource {
     }
 
     private Pack.ResourcesSupplier getResourcesSupplier(PackLocationInfo info, Path root) {
-        return new Pack.ResourcesSupplier() {
-            final PackResources resources = new PathPackResources(info, root);
-
-            @Override
-            public @NotNull PackResources openPrimary(PackLocationInfo location) {
-                return resources;
-            }
-
-            @Override
-            public @NotNull PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) {
-                return resources;
-            }
-        };
+        return new PathPackResources.PathResourcesSupplier(root);
     }
 
     private Path getPackRoot() {
