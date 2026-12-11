@@ -40,7 +40,7 @@ public abstract class ClientPacketListenerMixin implements FoodConfigHolder {
 
     @Inject(method = "handleLogin", at = @At("TAIL"))
     private void renourisheddelight$generateAtlas(ClientboundLoginPacket packet, CallbackInfo callback) {
-        TextureAtlasResourceLoader.getInstance().generate();
+        TextureAtlasResourceLoader.getInstance().build();
     }
 
     @Override
