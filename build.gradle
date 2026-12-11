@@ -33,7 +33,12 @@ subprojects {
         }
     }
 
+    base {
+        archivesName = modId
+    }
+
     repositories {
+        maven { url = 'https://maven.neoforged.net/releases/' }
         exclusiveContent {
             forRepository {
                 maven { url = 'https://api.modrinth.com/maven' }
@@ -43,42 +48,48 @@ subprojects {
             }
         }
     }
-
-    base {
-        archivesName = modId
-    }
-
     dependencies {
         minecraft "net.minecraft:minecraft:$minecraftVersion"
     }
 
     java {
         withSourcesJar()
-
-        // compiles with JDK 25 whatever JVM runs Gradle
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(25)
-        }
+        toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
     }
     shadowJar {
         configurations = [project.configurations.shadowBundle]
         archiveClassifier = ''
     }
-    // no remapping on unobfuscated versions, so the shadow jar (with common bundled) is the released jar
     jar {
         archiveClassifier = 'slim'
     }
     assemble.dependsOn shadowJar
+}
 
-    tasks.withType(JavaCompile).configureEach {
-        it.options.release = 25
+configure(subprojects.findAll { it.name != 'common' }) {
+    architectury {
+        platformSetupLoomIde()
+        loader(name)
     }
 
-    afterEvaluate {
-        if (tasks.findByName('processResources') && project.name != 'common') {
-            tasks.named('processResources') {
-                from(project(':common').file('src/main/resources/renourisheddelight.png'))
-            }
+    def platform = configurations.names.find { it.equalsIgnoreCase("development$name") } - 'development'
+
+    configurations.named("development$platform") {
+        extendsFrom configurations.common
+    }
+
+    dependencies {
+        common(project(':common')) { transitive = false }
+        shadowBundle project(path: ':common', configuration: 'shadowRuntimeElements')
+    }
+
+    processResources {
+        def properties = project.properties.findAll { _, value -> value instanceof CharSequence }
+        inputs.properties(properties)
+
+        filesMatching(['*.mod.json', 'META-INF/*mods.toml']) {
+            expand(properties)
         }
+        from(project(':common').file("src/main/resources/${modId}.png"))
     }
 }
