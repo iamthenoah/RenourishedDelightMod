@@ -13,7 +13,8 @@
     "client.GameRendererMixin",
     "client.GuiMixin",
     "client.ItemStackMixin",
-    "client.LocalPlayerMixin"
+    "client.LocalPlayerMixin",
+    "client.ReloadableResourceManagerMixin"
   ],
   "mixins": [
     "FoodDataMixin",
