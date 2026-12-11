@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.4.1 · release
+*2026-12-11 · Minecraft 1.20.1, 1.21.1 – 1.21.11, 26.1 – 26.4*
+
+### Added
+- added support for Minecraft 26.4 (Fabric and NeoForge)
+
+---
+
 ## 3.4.0 · release
 *2026-12-10 · Minecraft 1.21.3 – 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3*
 
