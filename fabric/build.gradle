@@ -1,30 +1,9 @@
-architectury {
-    platformSetupLoomIde()
-    fabric()
-}
-
-configurations {
-    developmentFabric.extendsFrom common
-}
-
 dependencies {
     modImplementation "net.fabricmc:fabric-loader:$fabricLoaderVersion"
     modImplementation "net.fabricmc.fabric-api:fabric-api:$fabricApiVersion"
     modImplementation "dev.architectury:architectury-fabric:$architecturyApiVersion"
 
-    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
-    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
-
     modImplementation "maven.modrinth:cloth-config:$clothConfigVersion+fabric"
     modCompileOnly "maven.modrinth:modmenu:$modMenuVersion"
     modLocalRuntime "maven.modrinth:modmenu:$modMenuVersion"
-}
-
-processResources {
-    def properties = project.properties.findAll { _, value -> value instanceof CharSequence }
-    inputs.properties(properties)
-
-    filesMatching('fabric.mod.json') {
-        expand(properties)
-    }
 }
