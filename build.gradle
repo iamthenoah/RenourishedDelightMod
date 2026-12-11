@@ -61,6 +61,9 @@ subprojects {
         withSourcesJar()
         toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
     }
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 17
+    }
     shadowJar {
         configurations = [project.configurations.shadowBundle]
         archiveClassifier = 'dev-shadow'
