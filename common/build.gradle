@@ -1,9 +1,8 @@
 architectury {
-    common 'fabric', 'neoforge'
+    common(loaders.split(',')*.trim())
 }
 
 dependencies {
     modImplementation "dev.architectury:architectury:$architecturyApiVersion"
     modCompileOnly "me.shedaniel.cloth:cloth-config:$clothConfigVersion"
-
 }
