@@ -14,7 +14,8 @@
     "client.GuiMixin",
     "client.ItemStackMixin",
     "client.LocalPlayerMixin",
-    "client.MinecraftAccessor"
+    "client.MinecraftAccessor",
+    "client.ReloadableResourceManagerMixin"
   ],
   "mixins": [
     "FoodDataMixin",
