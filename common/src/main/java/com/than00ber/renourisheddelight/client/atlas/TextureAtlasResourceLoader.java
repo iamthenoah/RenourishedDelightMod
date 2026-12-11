@@ -27,23 +27,17 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
-import net.minecraft.util.profiling.InactiveProfiler;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector4f;
 
 import java.util.*;
 
-public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<Set<Item>> {
+public class TextureAtlasResourceLoader {
 
-    public static final Identifier ID = RenourishedDelightMod.key("item_atlas");
     private static final TextureAtlasResourceLoader INSTANCE = new TextureAtlasResourceLoader();
     private static final int MINI_SIZE = 9;
     private static final int LARGE_SIZE = 18;
@@ -65,17 +59,6 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         return largeAtlas;
     }
 
-    // runs off-thread: only collects which items need an icon (AI)
-    @Override
-    protected @NotNull Set<Item> prepare(@NotNull ResourceManager manager, @NotNull ProfilerFiller profiler) {
-        return collectItems();
-    }
-
-    // item components are only bound once a world is joined, so the atlas is (re)built from there
-    public void generate() {
-        apply(collectItems(), Minecraft.getInstance().getResourceManager(), InactiveProfiler.INSTANCE);
-    }
-
     private static Set<Item> collectItems() {
         Set<Item> items = new LinkedHashSet<>();
         if (!Items.APPLE.builtInRegistryHolder().areComponentsBound()) return items;
@@ -85,9 +68,9 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         return items;
     }
 
-    // runs on the render thread, as rendering items needs the GL context
-    @Override
-    protected void apply(@NotNull Set<Item> items, @NotNull ResourceManager manager, @NotNull ProfilerFiller profiler) {
+    // item components are only bound once a world is joined, so the atlas is (re)built from there
+    public void build() {
+        Set<Item> items = collectItems();
         if (items.isEmpty()) return;
         long startNanos = System.nanoTime();
 
