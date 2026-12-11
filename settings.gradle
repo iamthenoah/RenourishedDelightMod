@@ -9,4 +9,4 @@ pluginManagement {
 
 rootProject.name = modId
 
-include 'common', 'fabric', 'neoforge'
+include('common', *loaders.split(',')*.trim())
