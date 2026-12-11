@@ -33,7 +33,16 @@ subprojects {
         }
     }
 
+    base {
+        archivesName = modId
+    }
+
+    loom {
+        silentMojangMappingsLicense()
+    }
+
     repositories {
+        maven { url = 'https://maven.neoforged.net/releases/' }
         exclusiveContent {
             forRepository {
                 maven { url = 'https://api.modrinth.com/maven' }
@@ -43,15 +52,6 @@ subprojects {
             }
         }
     }
-
-    base {
-        archivesName = modId
-    }
-
-    loom {
-        silentMojangMappingsLicense()
-    }
-
     dependencies {
         minecraft "net.minecraft:minecraft:$minecraftVersion"
         mappings loom.officialMojangMappings()
@@ -59,9 +59,7 @@ subprojects {
 
     java {
         withSourcesJar()
-
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
     }
     shadowJar {
         configurations = [project.configurations.shadowBundle]
@@ -70,16 +68,32 @@ subprojects {
     remapJar {
         inputFile.set shadowJar.archiveFile
     }
+}
 
-    tasks.withType(JavaCompile).configureEach {
-        it.options.release = 21
+configure(subprojects.findAll { it.name != 'common' }) {
+    architectury {
+        platformSetupLoomIde()
+        loader(name)
     }
 
-    afterEvaluate {
-        if (tasks.findByName('processResources') && project.name != 'common') {
-            tasks.named('processResources') {
-                from(project(':common').file('src/main/resources/renourisheddelight.png'))
-            }
+    def platform = configurations.names.find { it.equalsIgnoreCase("development$name") } - 'development'
+
+    configurations.named("development$platform") {
+        extendsFrom configurations.common
+    }
+
+    dependencies {
+        common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+        shadowBundle project(path: ':common', configuration: "transformProduction$platform")
+    }
+
+    processResources {
+        def properties = project.properties.findAll { _, value -> value instanceof CharSequence }
+        inputs.properties(properties)
+
+        filesMatching(['*.mod.json', 'META-INF/*mods.toml']) {
+            expand(properties)
         }
+        from(project(':common').file("src/main/resources/${modId}.png"))
     }
 }
