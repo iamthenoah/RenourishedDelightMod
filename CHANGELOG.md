@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.4.2 · release
+*2026-12-11 · Minecraft 1.20.1, 1.21.1 – 1.21.11, 26.1 – 26.4*
+
+### Fixes
+- fixed food icons being invisible in some modpacks until resources were reloaded (F3+T)
+
+---
+
 ## 3.4.1 · release
 *2026-12-11 · Minecraft 1.20.1, 1.21.1 – 1.21.11, 26.1 – 26.4*
 
