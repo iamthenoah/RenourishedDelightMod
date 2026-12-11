@@ -3,6 +3,16 @@ name: Publish
 on:
   release:
     types: [published]
+    
+  # manual publishing
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish
+        required: true
+      targets:
+        description: Versions to publish, e.g. 1.20.1 1.21.8:fabric (all when empty)
+        required: false
 
 env:
   MODRINTH_ID: YDWv8k6N
@@ -40,14 +50,18 @@ jobs:
       - name: Read Versions
         id: versions
         run: |
-          targets=$(for game in $(gh api "repos/$GITHUB_REPOSITORY/branches" --paginate --jq '.[].name' | sed -n 's|^sources/||p'); do
+          lines=$(for game in $(gh api "repos/$GITHUB_REPOSITORY/branches" --paginate --jq '.[].name' | sed -n 's|^sources/||p'); do
             gh api "repos/$GITHUB_REPOSITORY/contents/gradle.properties?ref=sources/$game" -H 'Accept: application/vnd.github.raw' \
               | sed -n 's/^loaders=//p' | tr -d '\r ' | tr ',' '\n' | sed "s|^|$game |"
-          done | jq -Rnc '[inputs | split(" ") | {game: .[0], loader: .[1]}]')
-          echo "targets=$targets" >> "$GITHUB_OUTPUT"
-          echo "games=$(jq -c 'map(.game) | unique' <<< "$targets")" >> "$GITHUB_OUTPUT"
+          done)
+          filter=" ${TARGETS//,/ } "
+          echo "targets=$(while read -r game loader; do
+            if [ -z "${TARGETS// }" ] || [[ "$filter" == *" $game "* || "$filter" == *" $game:$loader "* ]]; then echo "$game $loader"; fi
+          done <<< "$lines" | jq -Rnc '[inputs | split(" ") | {game: .[0], loader: .[1]}]')" >> "$GITHUB_OUTPUT"
+          echo "games=$(cut -d ' ' -f 1 <<< "$lines" | jq -Rnc '[inputs] | unique')" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
+          TARGETS: ${{ inputs.targets }}
 
   publish:
     needs: versions
@@ -62,7 +76,7 @@ jobs:
         include: ${{ fromJSON(needs.versions.outputs.targets) }}
 
     env:
-      VERSION: ${{ matrix.game }}_${{ github.event.release.tag_name }}
+      VERSION: ${{ matrix.game }}_${{ github.event.release.tag_name || inputs.tag }}
 
     steps:
       - name: Checkout Repository
@@ -125,7 +139,7 @@ jobs:
         game: ${{ fromJSON(needs.versions.outputs.games) }}
 
     env:
-      VERSION: ${{ matrix.game }}_${{ github.event.release.tag_name }}
+      VERSION: ${{ matrix.game }}_${{ github.event.release.tag_name || inputs.tag }}
 
     steps:
       - name: Checkout Repository
