@@ -106,6 +106,7 @@ jobs:
           changelog-file: master/CHANGELOG.md
           loaders: ${{ matrix.loader }}
           game-versions: ${{ matrix.game }}
+          modrinth-unfeature-mode: none
           dependencies: |
             architectury-api(required){modrinth:lhGA9TYQ}
             cloth-config(required){modrinth:9s6osm5g}
