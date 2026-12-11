@@ -23,22 +23,17 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.Mth;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<Set<Item>> {
+public class TextureAtlasResourceLoader {
 
-    public static final ResourceLocation ID = RenourishedDelightMod.key("item_atlas");
     private static final TextureAtlasResourceLoader INSTANCE = new TextureAtlasResourceLoader();
     private static final int MINI_SIZE = 9;
     private static final int LARGE_SIZE = 18;
@@ -60,22 +55,15 @@ public class TextureAtlasResourceLoader extends SimplePreparableReloadListener<S
         return largeAtlas;
     }
 
-    // runs off-thread: only collects which items need an icon (AI)
-    @Override
-    protected @NotNull Set<Item> prepare(@NotNull ResourceManager manager, @NotNull ProfilerFiller profiler) {
-        Set<Item> items = new LinkedHashSet<>();
-        BuiltInRegistries.ITEM.stream().filter(x -> x.components().has(DataComponents.FOOD)).forEach(items::add);
-        BuiltInRegistries.BLOCK.forEach(x -> items.add(x.asItem()));
-        items.remove(Items.AIR);
-        return items;
-    }
-
-    // runs on the render thread, as rendering items needs the GL context
-    @Override
-    protected void apply(@NotNull Set<Item> items, @NotNull ResourceManager manager, @NotNull ProfilerFiller profiler) {
+    public void build() {
         long startNanos = System.nanoTime();
 
         try {
+            Set<Item> items = new LinkedHashSet<>();
+            BuiltInRegistries.ITEM.stream().filter(x -> x.components().has(DataComponents.FOOD)).forEach(items::add);
+            BuiltInRegistries.BLOCK.forEach(x -> items.add(x.asItem()));
+            items.remove(Items.AIR);
+
             TextureAtlas.Builder miniBuilder = new TextureAtlas.Builder("mini", MINI_SIZE, items.size());
             TextureAtlas.Builder largeBuilder = new TextureAtlas.Builder("large", LARGE_SIZE, items.size());
             int[] palette = getColorPalette(getGoldenPaletteItem());
