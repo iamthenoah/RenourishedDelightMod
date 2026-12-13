@@ -10,18 +10,22 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 
-@EventBusSubscriber
+@EventBusSubscriber(bus = EventBusSubscriber.Bus.MOD)
 public final class RegistryEvent {
-
-    @SubscribeEvent
-    public static void onRegisterBrewingRecipesEvent(RegisterBrewingRecipesEvent event) {
-        event.getBuilder().addMix(Potions.AWKWARD, Items.BEEF, PotionRegistry.nourishment());
-    }
 
     @SubscribeEvent
     public static void onAddPackFindersEvent(AddPackFindersEvent event) {
         if (event.getPackType() == PackType.SERVER_DATA) {
             event.addRepositorySource(new FoodPresetsPackSource());
+        }
+    }
+
+    @EventBusSubscriber
+    public static final class Game {
+
+        @SubscribeEvent
+        public static void onRegisterBrewingRecipesEvent(RegisterBrewingRecipesEvent event) {
+            event.getBuilder().addMix(Potions.AWKWARD, Items.BEEF, PotionRegistry.nourishment());
         }
     }
 }
