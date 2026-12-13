@@ -10,7 +10,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.than00ber.renourisheddelight.RenourishedDelightMod;
-import com.than00ber.renourisheddelight.config.ClientConfiguration;
 import com.than00ber.renourisheddelight.mixin.client.MinecraftAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
@@ -19,7 +18,6 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -28,9 +26,7 @@ import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
 
 public class TextureAtlasResourceLoader {
@@ -38,6 +34,7 @@ public class TextureAtlasResourceLoader {
     private static final TextureAtlasResourceLoader INSTANCE = new TextureAtlasResourceLoader();
     private static final int MINI_SIZE = 9;
     private static final int LARGE_SIZE = 18;
+    private static final int[] GOLDEN_PALETTE = {0x2A1704, 0x522A00, 0x6D3700, 0x8F4800, 0xC16100, 0xF59C00, 0xFECA1C, 0xF7E960, 0xFEFFE8};
 
     private @Nullable CachedOrthoProjectionMatrixBuffer projection;
 
@@ -67,11 +64,9 @@ public class TextureAtlasResourceLoader {
 
             TextureAtlas.Builder miniBuilder = new TextureAtlas.Builder("mini", MINI_SIZE, items.size());
             TextureAtlas.Builder largeBuilder = new TextureAtlas.Builder("large", LARGE_SIZE, items.size());
-            int[] palette = getColorPalette(getGoldenPaletteItem());
-
             for (Item item : items) {
-                appendItem(miniBuilder, item, MINI_SIZE, palette);
-                appendItem(largeBuilder, item, LARGE_SIZE, palette);
+                appendItem(miniBuilder, item, MINI_SIZE);
+                appendItem(largeBuilder, item, LARGE_SIZE);
             }
             TextureAtlas mini = miniBuilder.done();
             TextureAtlas large = largeBuilder.done();
@@ -91,13 +86,13 @@ public class TextureAtlasResourceLoader {
         }
     }
 
-    private void appendItem(TextureAtlas.Builder builder, Item item, int dimensions, int @Nullable [] palette) {
+    private void appendItem(TextureAtlas.Builder builder, Item item, int dimensions) {
         try (NativeImage base = itemToNativeImage(item, dimensions)) {
             if (base != null) {
                 try (NativeImage hunger = makeHunger(base);
                         NativeImage silhouette = makeSilhouette(base);
                         NativeImage outlined = makeOutlined(base);
-                        NativeImage golden = makeGolden(base, palette)) {
+                        NativeImage golden = makeGolden(base)) {
                     builder.appendTexture(0, item, base)
                             .appendTexture(1, item, hunger)
                             .appendTexture(2, item, silhouette)
@@ -229,19 +224,10 @@ public class TextureAtlasResourceLoader {
         return output;
     }
 
-    private NativeImage makeGolden(NativeImage input, int @Nullable [] palette) {
+    private NativeImage makeGolden(NativeImage input) {
         int width = input.getWidth();
         int height = input.getHeight();
         NativeImage output = new NativeImage(width, height, true);
-
-        if (palette == null || palette.length == 0) {
-            for (int x = 0; x < width; x++) {
-                for (int y = 0; y < height; y++) {
-                    output.setPixel(x, y, input.getPixel(x, y));
-                }
-            }
-            return output;
-        }
         float minBrightness = 1F;
         float maxBrightness = 0F;
 
@@ -265,47 +251,14 @@ public class TextureAtlasResourceLoader {
 
                 if (a != 0) {
                     float t = (float) Math.pow((brightness(pixel) - minBrightness) / range, 0.7);
-                    int index = Mth.clamp((int) (t * (palette.length - 1)), 0, palette.length - 1);
-                    output.setPixel(x, y, (a << 24) | (palette[index] & 0x00FFFFFF));
+                    int index = Mth.clamp((int) (t * (GOLDEN_PALETTE.length - 1)), 0, GOLDEN_PALETTE.length - 1);
+                    output.setPixel(x, y, (a << 24) | GOLDEN_PALETTE[index]);
                 } else {
                     output.setPixel(x, y, 0x00000000);
                 }
             }
         }
         return output;
-    }
-
-    private int @Nullable [] getColorPalette(Item item) {
-        try (NativeImage image = itemToNativeImage(item, 16)) {
-            if (image != null) {
-                List<Integer> pixels = new ArrayList<>();
-
-                for (int x = 0; x < image.getWidth(); x++) {
-                    for (int y = 0; y < image.getHeight(); y++) {
-                        int pixel = image.getPixel(x, y);
-                        if (((pixel >> 24) & 0xFF) != 0) pixels.add(pixel);
-                    }
-                }
-                if (pixels.isEmpty()) return null;
-                pixels.sort((p1, p2) -> Float.compare(brightness(p1), brightness(p2)));
-                int[] palette = new int[pixels.size()];
-
-                for (int i = 0; i < palette.length; i++) {
-                    palette[i] = pixels.get(i);
-                }
-                return palette;
-            }
-        }
-        return null;
-    }
-
-    private Item getGoldenPaletteItem() {
-        try {
-            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(ClientConfiguration.getInstance().goldenPaletteItem));
-            return item != Items.AIR ? item : Items.GOLDEN_CARROT;
-        } catch (Exception exception) {
-            return Items.GOLDEN_CARROT;
-        }
     }
 
     private static float brightness(int pixel) {
