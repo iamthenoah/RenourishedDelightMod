@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.4.3 · release
+*2026-12-13 · Minecraft 1.21.2, 26.3 – 26.4*
+
+### Fixes
+- fixed a crash on startup on NeoForge 1.21.2
+- fixed a crash on startup on Fabric 26.3
+- fixed a crash on startup on NeoForge 26.4 with recent NeoForge versions; Architectury 23.1.2 or newer is now required
+
+---
+
 ## 3.4.2 · release
 *2026-12-11 · Minecraft 1.20.1, 1.21.1 – 1.21.11, 26.1 – 26.4*
 
