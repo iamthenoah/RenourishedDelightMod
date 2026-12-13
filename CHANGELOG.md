@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.5.0 · release
+*2026-12-13 · Minecraft 1.20.1, 1.21.1 – 1.21.11, 26.1 – 26.4*
+
+### Changes
+- golden food icons now use a fixed gold color palette that matches the Nourishment effect, instead of colors sampled from an item
+
+### Removed
+- removed the Golden Palette Item client setting
+
+---
+
 ## 3.4.3 · release
 *2026-12-13 · Minecraft 1.21.2, 26.3 – 26.4*
 
