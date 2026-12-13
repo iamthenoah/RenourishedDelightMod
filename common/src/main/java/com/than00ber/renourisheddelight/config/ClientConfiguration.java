@@ -24,9 +24,6 @@ public final class ClientConfiguration implements ConfigData {
     @Comment("Vertical pixel offset for the food display UI (default: 0)")
     public int foodBarOffsetY = 0;
 
-    @Comment("Item ID to sample for the golden-effect color palette (default: minecraft:golden_carrot)")
-    public String goldenPaletteItem = "minecraft:golden_carrot";
-
     @Comment("Whether to render the active food items panel next to the inventory screen (default: false)")
     public boolean showFoodDisplayInInventory = false;
 
